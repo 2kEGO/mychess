@@ -104,10 +104,7 @@ test.describe('moving a piece', () => {
   test('works with the keyboard alone', async ({ page }) => {
     await openGame(page);
     const board = page.getByRole('group', { name: 'Chessboard' });
-    await expect(board).toBeVisible();
-    // The board is one stop for the Tab key. The arrow keys then walk over the squares.
-    await page.keyboard.press('Tab');
-    await page.keyboard.press('Tab');
+    // The game starts with the focus on the board. The arrow keys walk over the squares.
     await expect(board.getByRole('button', { name: 'e2, white pawn' })).toBeFocused();
     await page.keyboard.press('Enter');
     await expect.poll(() => marked(page)).toEqual(['e3', 'e4']);
@@ -116,6 +113,7 @@ test.describe('moving a piece', () => {
     await page.keyboard.press('Enter');
     await expectPieces(page, 'e4');
     await expect(board.getByRole('button', { name: 'e4, white pawn' })).toBeFocused();
+    // The whole board is one stop for the Tab key.
     await page.keyboard.press('Tab');
     await expect(board.locator(':focus')).toHaveCount(0);
   });
@@ -235,10 +233,9 @@ test.describe('the board shows', () => {
 
   test('whose turn it is', async ({ page }) => {
     await openGame(page);
-    await expect(page.getByText('White to move')).toBeVisible();
+    await expect(page.getByText('Your move')).toBeVisible();
     await drag(page, 'e2', 'e4');
-    await expect(page.getByText('Black to move')).toBeVisible();
-    await expect(page.getByText('White to move')).toHaveCount(0);
+    await expect(page.getByText('Your move')).toHaveCount(0);
   });
 });
 
@@ -304,7 +301,7 @@ test.describe('promotion', () => {
 test.describe('the end of a game', () => {
   test('checkmate stops the game and says who won', async ({ page }) => {
     await openGame(page, 'f3 e5 g4 Qh4#');
-    await expect(page.getByRole('heading', { name: 'Black won' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'You lost' })).toBeVisible();
     await expect(page.getByText('Checkmate on move 2')).toBeVisible();
     await square(page, 'e2').click();
     expect(await marked(page)).toEqual([]);

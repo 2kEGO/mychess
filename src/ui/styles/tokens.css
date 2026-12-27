@@ -11,6 +11,7 @@
   --edge: rgb(20 40 46 / 14%); /* thin outline around the paper */
   --copy: #efe0a0; /* yellow carbon copy under the paper */
   --line: #9fb1b0; /* outline of buttons and labels */
+  --field: #768b8a; /* outline of choices */
   --red: #b8321d; /* check, and actions that end a game. Nothing else is red */
   --on-red: #ffffff;
 
@@ -43,6 +44,7 @@
   --edge: rgb(0 0 0 / 50%);
   --copy: #6b6338;
   --line: #587178;
+  --field: #7d969c;
   --red: #e4634c;
   --on-red: #14181a;
 

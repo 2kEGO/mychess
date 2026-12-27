@@ -4,6 +4,15 @@ export type { Square };
 
 export type Colour = 'w' | 'b';
 
+export type Level = 'easy' | 'medium' | 'hard';
+
+/** What you choose before a game. */
+export interface GameSetup {
+  /** Your colour. The bot plays the other one. */
+  you: Colour;
+  level: Level;
+}
+
 export type Promotion = 'q' | 'r' | 'b' | 'n';
 
 /** A colour and a piece, for example wK for the white king. */

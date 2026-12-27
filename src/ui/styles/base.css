@@ -33,6 +33,36 @@ button {
   cursor: pointer;
 }
 
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 46px;
+  padding: 0 14px;
+  border-radius: 8px;
+  box-shadow: inset 0 0 0 1.5px var(--line);
+  font-weight: 650;
+  white-space: nowrap;
+}
+.btn:hover {
+  background: var(--table-deep);
+}
+.btn:active {
+  transform: translateY(1px);
+}
+/* The one action most people want here. */
+.btn.main {
+  min-height: 50px;
+  background: var(--ink);
+  box-shadow: none;
+  font-size: 17px;
+  color: var(--on-ink);
+}
+.btn.main:hover {
+  background: var(--ink-2);
+}
+
 :focus-visible {
   outline: 3px solid var(--ink);
   outline-offset: 2px;

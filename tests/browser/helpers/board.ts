@@ -5,11 +5,23 @@ export function square(page: Page, name: string): Locator {
   return page.locator(`[data-square="${name}"]`);
 }
 
+interface Setup {
+  you?: 'White' | 'Black';
+  level?: 'Easy' | 'Medium' | 'Hard';
+}
+
+/** Makes the choices in the New game panel, which must be open, and starts the game. */
+export async function startGame(page: Page, { you, level }: Setup = {}): Promise<void> {
+  for (const choice of [you, level]) if (choice) await page.getByRole('radio', { name: choice }).check();
+  await page.getByRole('button', { name: 'Start game' }).click();
+}
+
 /** Opens the app and plays a written game like "e4 e5 Nf3", so a test can start from any position. */
-export async function openGame(page: Page, game = ''): Promise<void> {
+export async function openGame(page: Page, game = '', setup: Setup = {}): Promise<void> {
   // Pieces jump instead of gliding while the game is set up, which saves time. The test itself sees them glide.
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
+  await startGame(page, setup);
   const chess = new Chess();
   for (const san of game.split(' ').filter(Boolean)) {
     const { from, to } = chess.move(san);

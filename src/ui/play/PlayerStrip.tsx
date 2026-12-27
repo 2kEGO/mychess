@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import type { Colour } from '../../core/types.ts';
 import { PieceImage } from '../shared/PieceImage.tsx';
+import { COLOUR } from '../shared/words.ts';
 
 interface PlayerStripProps {
   colour: Colour;
@@ -16,7 +17,10 @@ export function PlayerStrip({ colour, name, children }: PlayerStripProps) {
       <span className={colour === 'b' ? 'tile black' : 'tile'}>
         <PieceImage code={`${colour}K`} />
       </span>
-      <b>{name}</b>
+      <span className="who">
+        <b>{name}</b>
+        <span>playing {COLOUR[colour]}</span>
+      </span>
       {children}
     </div>
   );

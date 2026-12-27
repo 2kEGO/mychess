@@ -75,22 +75,6 @@
   cursor: pointer;
 }
 
-.notice {
-  display: grid;
-  gap: 8px;
-  align-self: start;
-  margin-right: 5px;
-  padding: 28px 32px 32px;
-}
-.notice h1 {
-  font-size: 30px;
-  font-weight: 760;
-  line-height: 1.1;
-}
-.notice p {
-  color: var(--ink-2);
-}
-
 /* Tablet held sideways */
 @media (max-width: 1180px) {
   .app {
