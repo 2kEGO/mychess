@@ -1,10 +1,18 @@
 import type { Score, ScoredMove } from '../stockfishClient.ts';
 import { winChance } from '../winChance.ts';
-import type { PickerStyle } from './profiles.ts';
+import type { Profile } from './profiles.ts';
 
 /** What a move is worth to the bot: its chance to win. Checkmate counts extra, and the sooner it comes the more. */
 function worth(score: Score): number {
   return winChance(score) + ('mate' in score ? 40 / score.mate : 0);
+}
+
+/** Leaves out promotions to a rook, bishop or knight. Nobody plays them, unless a queen would spoil the game. */
+function sensible(lines: readonly ScoredMove[]): ScoredMove[] {
+  return lines.filter(({ move, score }) => {
+    const queen = lines.find((line) => line.move === `${move.slice(0, 4)}q`);
+    return !queen || queen.move === move || winChance(score) > winChance(queen.score) + 20;
+  });
 }
 
 /**
@@ -14,10 +22,11 @@ function worth(score: Score): number {
  * that costs something, but not one that throws the whole game away.
  */
 export function pickMove(
-  lines: readonly ScoredMove[],
-  { spread, slip }: Pick<PickerStyle, 'spread' | 'slip'>,
+  scored: readonly ScoredMove[],
+  { spread, slip }: Pick<Profile, 'spread' | 'slip'>,
   random: () => number = Math.random,
 ): string {
+  const lines = sensible(scored);
   const values = lines.map(({ score }) => worth(score));
   const best = Math.max(...values);
   const slips = random() < slip;

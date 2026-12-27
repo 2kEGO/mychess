@@ -25,8 +25,6 @@ export interface Question {
   candidates?: number;
   /** How long to think at most, in milliseconds. The engine then answers with what it has found. */
   atMost?: number;
-  /** Plays on purpose like a player with this rating. Without it, the engine plays as well as it can. */
-  elo?: number;
   signal?: AbortSignal;
 }
 
@@ -62,7 +60,7 @@ export class StockfishClient {
     this.#conversation?.end(new Error('the engine was stopped'));
   }
 
-  async #search({ moves, depth, candidates = 1, atMost, elo, signal }: Question): Promise<Answer> {
+  async #search({ moves, depth, candidates = 1, atMost, signal }: Question): Promise<Answer> {
     signal?.throwIfAborted();
     // The engine starts with the first question, and again after a problem.
     if (!this.#conversation || this.#conversation.ended) {
@@ -70,15 +68,9 @@ export class StockfishClient {
       await this.#conversation.ask(['uci'], /^uciok/);
     }
     const engine = this.#conversation;
-    const settings = {
-      Hash: 16,
-      MultiPV: candidates,
-      UCI_LimitStrength: elo !== undefined,
-      ...(elo !== undefined && { UCI_Elo: elo }),
-    };
-    const commands = Object.entries(settings).map(([name, value]) => `setoption name ${name} value ${value}`);
+    const settings = ['setoption name Hash value 16', `setoption name MultiPV value ${candidates}`];
     // "ucinewgame" makes it forget earlier searches, so the same question always gets the same kind of answer.
-    await engine.ask([...commands, 'ucinewgame', 'isready'], /^readyok/);
+    await engine.ask([...settings, 'ucinewgame', 'isready'], /^readyok/);
     signal?.throwIfAborted();
 
     const stop = () => engine.send('stop');

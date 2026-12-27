@@ -1,47 +1,41 @@
+import { readMove } from '../../core/chessRules.ts';
 import type { GameState, Opponent } from '../../core/gameSession.ts';
 import { materialAhead, pieceCount } from '../../core/material.ts';
-import type { MoveChoice, Promotion, Square } from '../../core/types.ts';
-import type { Question, StockfishClient } from '../stockfishClient.ts';
+import type { Move, MoveChoice } from '../../core/types.ts';
+import type { StockfishClient } from '../stockfishClient.ts';
+import { fromUci, toUci } from '../uciMoves.ts';
 import { pickMove } from './movePicker.ts';
-import { FINISHING, PROFILES, type Profile, THINKING_LIMIT } from './profiles.ts';
+import { openingMove } from './openings.ts';
+import { FINISHING, FIRST_MOVES, PROFILES, type Profile, THINKING_LIMIT } from './profiles.ts';
 
 interface Situation {
-  moves: readonly MoveChoice[];
+  moves: readonly Move[];
   /** The position after these moves. */
   fen: string;
-}
-
-/** What a bot with this profile plays in this situation, written the way engines do. */
-async function think(
-  { depth, style }: Pick<Profile, 'depth' | 'style'>,
-  fen: string,
-  ask: (question: Omit<Question, 'moves' | 'signal'>) => ReturnType<StockfishClient['search']>,
-): Promise<string> {
-  const canFinish = pieceCount(fen) <= FINISHING.pieces && materialAhead(fen) >= FINISHING.ahead;
-  const slips = 'slip' in style && Math.random() < style.slip;
-  if (canFinish && !slips) return (await ask({ depth: FINISHING.depth, atMost: FINISHING.atMost })).best;
-
-  const { best, lines } = await ask({ depth, atMost: THINKING_LIMIT, ...style });
-  return 'elo' in style ? best : pickMove(lines, style);
 }
 
 /** The move of a bot with this profile. */
 export async function botMove(
   engine: StockfishClient,
-  profile: Pick<Profile, 'depth' | 'style'>,
-  situation: Situation,
+  profile: Omit<Profile, 'replyAfter'>,
+  { moves, fen }: Situation,
   signal?: AbortSignal,
 ): Promise<MoveChoice> {
-  const moves = situation.moves.map(({ from, to, promotion = '' }) => from + to + promotion);
-  const move = await think(profile, situation.fen, (question) =>
-    engine.search({ moves, ...question, ...(signal && { signal }) }),
-  );
-  const promotion = move.slice(4);
-  return {
-    from: move.slice(0, 2) as Square,
-    to: move.slice(2, 4) as Square,
-    ...(promotion && { promotion: promotion as Promotion }),
-  };
+  const known = profile.openings && openingMove(moves.map(({ san }) => san));
+  if (known) return readMove(fen, known);
+
+  const question = { moves: moves.map(toUci), ...(signal && { signal }) };
+  const canFinish = pieceCount(fen) <= FINISHING.pieces && materialAhead(fen) >= FINISHING.ahead;
+  if (canFinish && Math.random() >= profile.slip) {
+    const { depth, atMost } = FINISHING;
+    return fromUci((await engine.search({ ...question, depth, atMost })).best);
+  }
+
+  const { depth, candidates, slip } = profile;
+  const { lines } = await engine.search({ ...question, depth, candidates, atMost: THINKING_LIMIT });
+  const strict = profile.openings && moves.length < 2 * FIRST_MOVES.moves;
+  const spread = strict ? profile.spread / FIRST_MOVES.stricter : profile.spread;
+  return fromUci(pickMove(lines, { spread, slip }));
 }
 
 /** The bot: Stockfish, held back so that it plays like a person of the chosen level. */

@@ -35,11 +35,6 @@ describe('the real engine', () => {
     expect(lines[0]).toEqual({ move: 'd1h5', score: { mate: 1 } });
   });
 
-  test('can play below its full strength', async () => {
-    const { best } = await engine.search({ moves: ['e2e4'], depth: 5, elo: 1400 });
-    expect(best).toMatch(/^[a-h][1-8][a-h][1-8]$/);
-  });
-
   test('answers with what it has found when its time is up', async () => {
     const start = performance.now();
     const { best } = await engine.search({ moves: [], depth: 60, atMost: 100 });

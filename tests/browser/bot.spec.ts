@@ -21,9 +21,10 @@ test.describe('Stockfish itself', () => {
     test(`answers your moves as the ${level} bot`, async ({ page }) => {
       await page.goto('/');
       await startGame(page, { level });
-      await drag(page, 'e2', 'e4');
+      // No bot has an opening against this move, so all of them have to search.
+      await drag(page, 'a2', 'a4');
       await expect(thinking(page)).toBeVisible();
-      await expectLegalReply(page, 'e4');
+      await expectLegalReply(page, 'a4');
     });
 
     test(`opens the game as the ${level} bot when you play Black`, async ({ page }) => {
@@ -35,7 +36,7 @@ test.describe('Stockfish itself', () => {
 
   test('forgets its answer when you start a new game while it is thinking', async ({ page }) => {
     await page.goto('/');
-    await startGame(page);
+    await startGame(page, { level: 'Easy' });
     await drag(page, 'e2', 'e4');
     await page.getByRole('button', { name: 'New game' }).click();
     await startGame(page, { you: 'Black', level: 'Hard' });
@@ -56,13 +57,13 @@ test('while the bot thinks, it says so and your pieces stay where they are', asy
 test('says in words what the bot played, for screen readers', async ({ page }) => {
   await openGame(page, 'e4 Nf6');
   await expect(yourMove(page)).toBeVisible();
-  await expect(page.getByRole('status')).toHaveText('Medium bot played Nf6. Your move.');
+  await expect(page.getByRole('status')).toHaveText('Easy bot played Nf6. Your move.');
 });
 
 test('says that you are in check, and then allows only moves that answer it', async ({ page }) => {
   await openGame(page, 'e4 e5 d4 Bb4+');
   await expect(page.getByText('You’re in check', { exact: true })).toBeVisible();
-  await expect(page.getByRole('status')).toHaveText('Medium bot played Bb4+. You’re in check.');
+  await expect(page.getByRole('status')).toHaveText('Easy bot played Bb4+. You’re in check.');
   await square(page, 'g1').click();
   expect(await marked(page)).toEqual([]);
   await square(page, 'c2').click();
@@ -70,8 +71,8 @@ test('says that you are in check, and then allows only moves that answer it', as
 });
 
 test('the bot plays Black’s and White’s side of the board', async ({ page }) => {
-  await openGame(page, 'e4 c5 Nf3 d6', { you: 'Black', level: 'Hard', next: 'd4' });
-  await expect(page.getByRole('status')).toHaveText('Hard bot played d4. Your move.');
+  await openGame(page, 'e4 c5 Nf3 d6', { you: 'Black', next: 'd4' });
+  await expect(page.getByRole('status')).toHaveText('Easy bot played d4. Your move.');
   await expectPieces(page, 'e4 c5 Nf3 d6 d4');
 });
 
@@ -91,7 +92,7 @@ test('when the engine cannot start, the app says what to do, and the game goes o
   quiet.allow(/Failed to load/);
   await page.route('**/engine/*.js', (route) => route.abort());
   await page.goto('/');
-  await startGame(page);
+  await startGame(page, { level: 'Easy' });
   await drag(page, 'e2', 'e4');
   await expect(page.getByRole('heading', { name: 'The bot can’t move' })).toBeVisible();
   await expect(page.getByText('Check that the Start Chess Academy window is still open')).toBeVisible();

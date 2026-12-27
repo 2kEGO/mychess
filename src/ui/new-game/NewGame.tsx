@@ -8,9 +8,9 @@ const COLOURS = [
 ] as const;
 
 const LEVELS = [
-  { level: 'easy', note: 'Below your level. Makes clear mistakes.' },
-  { level: 'medium', note: 'Around your level. Slips now and then.' },
-  { level: 'hard', note: 'Above your level. Punishes mistakes.' },
+  { level: 'easy', note: 'A little below your level. Makes clear mistakes.' },
+  { level: 'medium', note: 'Above your level. Punishes mistakes.' },
+  { level: 'hard', note: 'Far above your level. Puts pressure on you from the start.' },
 ] as const;
 
 interface NewGameProps {

@@ -41,13 +41,18 @@ async function replaceEngine(page: Page, game: string): Promise<void> {
 /**
  * Opens the app and plays a written game like "e4 e5 Nf3", so a test can start from any position. You play one side
  * and the bot the other. `next` is how the game goes on during the test: without it, the bot keeps thinking.
+ * The bot is the Easy one, because it asks the engine for every move. The others start with openings of their own.
  */
-export async function openGame(page: Page, game = '', { next = '', ...setup }: Setup & { next?: string } = {}) {
+export async function openGame(
+  page: Page,
+  game = '',
+  { next = '', ...setup }: Omit<Setup, 'level'> & { next?: string } = {},
+) {
   await replaceEngine(page, `${game} ${next}`);
   // Pieces jump instead of gliding while the game is set up, which saves time. The test itself sees them glide.
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
-  await startGame(page, setup);
+  await startGame(page, { ...setup, level: 'Easy' });
   const chess = new Chess();
   for (const san of game.split(' ').filter(Boolean)) {
     const { color, from, to } = chess.move(san);

@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { ChessRules } from '../../src/core/chessRules.ts';
+import { ChessRules, readMove } from '../../src/core/chessRules.ts';
 import { choices, GAMES } from './games.ts';
 
 function rulesAfter(game: string): ChessRules {
@@ -116,6 +116,17 @@ describe('promotion', () => {
     const rules = rulesAfter(readyToPromote);
     expect(rules.play({ from: 'b7', to: 'a8', promotion: 'n' })).toMatchObject({ san: 'bxa8=N', promotion: 'n' });
     expect(pieces(rules)).toBe('N2qkbnr/2pppppp/2n5/8/8/8/1PPPPPPP/RNBQKBNR');
+  });
+});
+
+describe('a move from a scoresheet', () => {
+  test.each([
+    ['Nf3', 'e4 e5', { from: 'g1', to: 'f3' }],
+    ['O-O', 'e4 e5 Nf3 Nc6 Bc4 Bc5', { from: 'e1', to: 'g1' }],
+    ['bxa8=Q', 'a4 b5 axb5 a6 bxa6 Bb7 axb7 Nc6', { from: 'b7', to: 'a8', promotion: 'q' }],
+  ])('%s is read as the move on the board', (san, game, move) => {
+    const { fen } = rulesAfter(game).position();
+    expect(readMove(fen, san)).toEqual(move);
   });
 });
 

@@ -28,6 +28,17 @@ test('New game is the first screen, with White and Medium chosen', async ({ page
   await expect(keepPlaying(page)).toHaveCount(0);
 });
 
+test('says how strong each opponent is, compared with you', async ({ page }) => {
+  await page.goto('/');
+  const levels = page.getByRole('group', { name: 'Opponent' }).locator('.choice');
+  const notes = [
+    'Easy A little below your level. Makes clear mistakes.',
+    'Medium Above your level. Punishes mistakes.',
+    'Hard Far above your level. Puts pressure on you from the start.',
+  ];
+  await expect(levels).toHaveText(notes, { useInnerText: true });
+});
+
 test('nothing can be moved before the game starts', async ({ page }) => {
   await page.goto('/');
   await square(page, 'e2').click();

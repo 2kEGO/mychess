@@ -1,6 +1,12 @@
 import { Chess } from 'chess.js';
 import type { Ending, Move, MoveChoice, Position, Promotion } from './types.ts';
 
+/** Reads a move from a scoresheet, like "Nf3", in the position where it is played. */
+export function readMove(fen: string, san: string): MoveChoice {
+  const { from, to, promotion } = new Chess(fen).move(san);
+  return { from, to, ...(promotion && { promotion: promotion as Promotion }) };
+}
+
 /** The rules of chess. The only file that knows the chess.js library. */
 export class ChessRules {
   readonly #chess = new Chess();
