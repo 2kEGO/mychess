@@ -3,8 +3,10 @@ import { join } from 'node:path';
 import { defineConfig } from '@playwright/test';
 
 // The tests build and serve their own copy, so the app you play on (port 4820) is never touched.
-const port = 4822;
-const app = 'node_modules/.cache/mychess/test-app';
+// Runs can go side by side when each one gets its own TEST_PORT.
+const port = Number(process.env.TEST_PORT ?? 4822);
+const cache = `node_modules/.cache/mychess/${port}`;
+const app = `${cache}/app`;
 const vite = `"${process.execPath}" node_modules/vite/bin/vite.js`;
 
 // Opera GX is the default browser on this PC, so it matters most. Every test run uses a temporary, empty profile.
@@ -12,7 +14,7 @@ const opera = join(process.env.LOCALAPPDATA ?? '', 'Programs/Opera GX/opera.exe'
 
 export default defineConfig({
   testDir: 'tests/browser',
-  outputDir: 'node_modules/.cache/mychess/test-results',
+  outputDir: `${cache}/results`,
   fullyParallel: true,
   workers: 6,
   reporter: 'list',

@@ -24,6 +24,15 @@ legend {
   border: 0;
 }
 
+button {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
 :focus-visible {
   outline: 3px solid var(--ink);
   outline-offset: 2px;

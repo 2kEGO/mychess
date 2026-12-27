@@ -1,6 +1,8 @@
+import type { GameSession } from '../core/gameSession.ts';
+import { PlayScreen } from './play/PlayScreen.tsx';
 import { LookOption } from './shared/LookOption.tsx';
 
-export function App() {
+export function App({ session }: { session: GameSession }) {
   return (
     <div className="app">
       <header className="rail">
@@ -19,10 +21,7 @@ export function App() {
         <LookOption />
       </header>
       <main className="stage">
-        <section className="notice sheet">
-          <h1>The frame is ready</h1>
-          <p>There is nothing to play yet. The chessboard comes in milestone 2, and the bot in milestone 4.</p>
-        </section>
+        <PlayScreen session={session} />
       </main>
     </div>
   );
