@@ -2,3 +2,5 @@
 *.cmd text eol=crlf
 *.wasm binary
 *.woff2 binary
+# Stockfish stays exactly as it was published, line endings included. tests/engine/engineFiles.test.ts checks it.
+public/engine/** -text

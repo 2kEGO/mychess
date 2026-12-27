@@ -1,10 +1,16 @@
 import { test as base, expect, type Page } from '@playwright/test';
 
+interface Quiet {
+  /** Says that this problem is meant to happen in this test. */
+  allow(problem: RegExp): void;
+}
+
 /** Every browser test also fails when the app logs a problem or contacts anything outside this PC. */
-export const test = base.extend<{ quiet: undefined }>({
+export const test = base.extend<{ quiet: Quiet }>({
   quiet: [
     async ({ context, page, baseURL }, use) => {
       const problems: string[] = [];
+      const allowed: RegExp[] = [];
       page.on('pageerror', (error) => problems.push(`error: ${error.message}`));
       page.on('console', (message) => {
         if (message.type() === 'error' || message.type() === 'warning') problems.push(`console: ${message.text()}`);
@@ -13,8 +19,9 @@ export const test = base.extend<{ quiet: undefined }>({
         const url = request.url();
         if (!url.startsWith(`${baseURL}/`) && !/^(data|blob):/.test(url)) problems.push(`outside request: ${url}`);
       });
-      await use(undefined);
-      expect(problems, 'errors, warnings and outside requests').toEqual([]);
+      await use({ allow: (problem) => allowed.push(problem) });
+      const unexpected = problems.filter((problem) => !allowed.some((pattern) => pattern.test(problem)));
+      expect(unexpected, 'errors, warnings and outside requests').toEqual([]);
     },
     { auto: true },
   ],

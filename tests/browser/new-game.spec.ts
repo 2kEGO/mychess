@@ -83,6 +83,11 @@ test('there is no warning when there is nothing to lose', async ({ page }) => {
   await newGame(page).click();
   await expect(heading(page)).toBeVisible();
   await expect(warning(page)).toHaveCount(0);
+  // Only the bot has moved.
+  await openGame(page, 'e4', { you: 'Black' });
+  await newGame(page).click();
+  await expect(heading(page)).toBeVisible();
+  await expect(warning(page)).toHaveCount(0);
 });
 
 test('the choices of the last game are proposed again', async ({ page }) => {

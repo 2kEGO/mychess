@@ -61,6 +61,7 @@
 }
 .state {
   display: flex;
+  gap: 10px;
   align-items: center;
   min-height: 34px;
   margin-left: auto;
@@ -72,9 +73,44 @@
   background: var(--ink);
   color: var(--on-ink);
 }
+.state.wait {
+  box-shadow: inset 0 0 0 1.5px var(--line);
+  color: var(--ink-2);
+}
 .state.alert {
   background: var(--red);
   color: var(--on-red);
+}
+.dots {
+  display: flex;
+  gap: 4px;
+}
+.dots i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .dots i {
+    animation: dot 1.2s infinite both;
+  }
+  .dots i:nth-child(2) {
+    animation-delay: 0.15s;
+  }
+  .dots i:nth-child(3) {
+    animation-delay: 0.3s;
+  }
+}
+@keyframes dot {
+  0%,
+  70%,
+  100% {
+    opacity: 0.25;
+  }
+  35% {
+    opacity: 1;
+  }
 }
 
 /* The frame holds the letters, the numbers and the squares as one object. */
@@ -280,8 +316,23 @@
   font-weight: 760;
   line-height: 1.1;
 }
-.notice p {
+.notice p,
+.notice dd {
   color: var(--ink-2);
+}
+.notice dl {
+  margin: 0;
+}
+.notice dl div {
+  display: flex;
+  gap: 12px;
+  justify-content: space-between;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--edge);
+}
+.notice dd {
+  margin: 0;
+  white-space: nowrap;
 }
 
 /* Tablet held sideways */
@@ -316,5 +367,20 @@
   }
   .choosing .side {
     max-height: none;
+  }
+  .notice {
+    gap: 4px;
+    padding: 14px 24px 16px;
+  }
+  .notice h1 {
+    font-size: 24px;
+  }
+  .notice dl {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 28px;
+  }
+  .notice dl div {
+    padding: 5px 0;
   }
 }

@@ -1,5 +1,6 @@
 import { expect, type Locator, type Page } from '@playwright/test';
 import { Chess } from 'chess.js';
+import { choices } from '../../core/games.ts';
 
 export function square(page: Page, name: string): Locator {
   return page.locator(`[data-square="${name}"]`);
@@ -16,17 +17,46 @@ export async function startGame(page: Page, { you, level }: Setup = {}): Promise
   await page.getByRole('button', { name: 'Start game' }).click();
 }
 
-/** Opens the app and plays a written game like "e4 e5 Nf3", so a test can start from any position. */
-export async function openGame(page: Page, game = '', setup: Setup = {}): Promise<void> {
+/** Puts an engine in place of Stockfish that knows only this written game. In any other position it thinks for ever. */
+async function replaceEngine(page: Page, game: string): Promise<void> {
+  const known = choices(game).map(({ from, to, promotion = '' }) => from + to + promotion);
+  const engine = `
+    const known = ${JSON.stringify(known)};
+    let played = [];
+    onmessage = ({ data }) => {
+      const [command, ...words] = data.split(' ').filter(Boolean);
+      if (command === 'uci') postMessage('uciok');
+      if (command === 'isready') postMessage('readyok');
+      if (command === 'position') played = words.slice(2);
+      if (command === 'stop') postMessage('bestmove 0000');
+      const next = known[played.length];
+      if (command === 'go' && next && known.slice(0, played.length).join() === played.join()) {
+        postMessage('info depth 1 multipv 1 score cp 0 nodes 1 pv ' + next);
+        postMessage('bestmove ' + next);
+      }
+    };`;
+  await page.route('**/engine/*.js', (route) => route.fulfill({ contentType: 'text/javascript', body: engine }));
+}
+
+/**
+ * Opens the app and plays a written game like "e4 e5 Nf3", so a test can start from any position. You play one side
+ * and the bot the other. `next` is how the game goes on during the test: without it, the bot keeps thinking.
+ */
+export async function openGame(page: Page, game = '', { next = '', ...setup }: Setup & { next?: string } = {}) {
+  await replaceEngine(page, `${game} ${next}`);
   // Pieces jump instead of gliding while the game is set up, which saves time. The test itself sees them glide.
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
   await startGame(page, setup);
   const chess = new Chess();
   for (const san of game.split(' ').filter(Boolean)) {
-    const { from, to } = chess.move(san);
-    await square(page, from).click();
-    await square(page, to).click();
+    const { color, from, to } = chess.move(san);
+    if (color === (setup.you === 'Black' ? 'b' : 'w')) {
+      await square(page, from).click();
+      await square(page, to).click();
+    } else {
+      await page.locator(`[data-piece^="${color}"][data-at="${to}"]`).waitFor();
+    }
   }
   await expectPieces(page, game);
   await page.emulateMedia({ reducedMotion: null });
@@ -45,7 +75,7 @@ export async function expectPieces(page: Page, game: string): Promise<void> {
  * The pieces as they are drawn on the screen, written like the first part of a FEN.
  * A piece that is invisible is left out, and one that is not in the middle of a square is written as a question mark.
  */
-function drawnPieces(page: Page): Promise<string> {
+export function drawnPieces(page: Page): Promise<string> {
   return page.evaluate(() => {
     const drawn = new Map<string, string>();
     for (const picture of document.querySelectorAll('[data-piece] img')) {

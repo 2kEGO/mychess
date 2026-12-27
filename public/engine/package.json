@@ -1,0 +1,8 @@
+{
+  "name": "stockfish",
+  "version": "19.0.2",
+  "description": "Stockfish 19 lite, single-threaded: the two engine files of the npm package, unchanged. This file also tells Node, which runs the tests, that they are CommonJS.",
+  "license": "GPL-3.0",
+  "repository": "https://github.com/nmrugg/stockfish.js",
+  "type": "commonjs"
+}

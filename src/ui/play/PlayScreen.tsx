@@ -1,16 +1,24 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { ChessRules } from '../../core/chessRules.ts';
 import type { GameSession, GameState } from '../../core/gameSession.ts';
-import type { Colour, GameSetup } from '../../core/types.ts';
+import type { GameSetup } from '../../core/types.ts';
 import { NewGame } from '../new-game/NewGame.tsx';
-import { Icon } from '../shared/Icon.tsx';
-import { botName, endingText } from '../shared/words.ts';
+import { botName } from '../shared/words.ts';
 import { Board } from './Board.tsx';
+import { GamePanel } from './GamePanel.tsx';
 import { PlayerStrip } from './PlayerStrip.tsx';
 
 const START = new ChessRules().position();
 const RANKS = ['8', '7', '6', '5', '4', '3', '2', '1'];
 const FILES = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'];
+
+/** What the bot just played, for people who cannot see the board. */
+function spoken({ you, level, turn, moves, check, ending }: GameState): string {
+  const last = moves.at(-1);
+  if (!last || turn !== you) return '';
+  const next = ending ? '' : check ? ' You’re in check.' : ' Your move.';
+  return `${botName(level)} played ${last.san}.${next}`;
+}
 
 export function PlayScreen({ session }: { session: GameSession }) {
   const game = useSyncExternalStore(session.subscribe, session.getState);
@@ -18,24 +26,30 @@ export function PlayScreen({ session }: { session: GameSession }) {
   const [choosing, setChoosing] = useState(true);
   const screen = useRef<HTMLDivElement>(null);
 
+  function focusOn(selector: string): void {
+    screen.current?.querySelector<HTMLElement>(selector)?.focus({ preventScroll: true });
+  }
+  const focusBoard = () => focusOn('.squares [tabindex="0"]');
+
   // The button that switches between the panels disappears with its panel, so the focus moves on.
   const wasChoosing = useRef(choosing);
   useEffect(() => {
     if (wasChoosing.current === choosing) return;
     wasChoosing.current = choosing;
-    const next = choosing ? '.setup input:checked' : '.squares [tabindex="0"]';
-    screen.current?.querySelector<HTMLElement>(next)?.focus({ preventScroll: true });
-  }, [choosing]);
+    if (choosing) focusOn('.setup input:checked');
+    else focusBoard();
+  });
 
   // While you choose, the board already shows how the new game will begin.
-  const preview: GameState = { ...START, ...setup, id: `new ${setup.you}`, moves: [] };
+  const preview: GameState = { ...START, ...setup, id: `new ${setup.you}`, status: 'you', moves: [] };
   const shown = choosing || !game ? preview : game;
-  const running = game !== null && game.moves.length > 0 && !game.ending;
-  const { you, moves, ending } = shown;
+  const status = choosing ? null : shown.status;
+  const { you, level, moves, check } = shown;
   const bot = you === 'w' ? 'b' : 'w';
-  const ended = ending && endingText(ending, you, moves.length);
+  // There is only something to lose once you have made a move yourself.
+  const running = game !== null && !game.ending && game.moves.length > (game.you === 'w' ? 0 : 1);
 
-  function openNewGame({ you, level }: GameSetup): void {
+  function openNewGame(): void {
     setSetup({ you, level });
     setChoosing(true);
   }
@@ -45,17 +59,25 @@ export function PlayScreen({ session }: { session: GameSession }) {
     setChoosing(false);
   }
 
-  function state(colour: Colour) {
-    if (choosing || ending || shown.turn !== colour) return null;
-    if (shown.check) return <span className="state alert">{colour === you ? 'You’re in check' : 'In check'}</span>;
-    return colour === you && <span className="state go">Your move</span>;
+  function retry(): void {
+    session.retry();
+    focusBoard();
   }
 
   return (
     <div className={choosing ? 'play choosing' : 'play'} ref={screen}>
       <div className="boardside">
-        <PlayerStrip colour={bot} name={botName(shown.level)}>
-          {state(bot)}
+        <PlayerStrip colour={bot} name={botName(level)}>
+          {status === 'bot' && (
+            <span className="state wait">
+              {check ? 'In check, thinking' : 'Thinking'}
+              <span className="dots" aria-hidden="true">
+                <i />
+                <i />
+                <i />
+              </span>
+            </span>
+          )}
         </PlayerStrip>
         <div className="slab">
           <div className="ranks" aria-hidden="true">
@@ -68,7 +90,7 @@ export function PlayScreen({ session }: { session: GameSession }) {
             position={shown}
             moves={moves}
             bottom={you}
-            movable={choosing || ending ? null : shown.turn}
+            movable={status === 'you' ? you : null}
             onMove={session.play}
           />
           <div className="files" aria-hidden="true">
@@ -78,8 +100,13 @@ export function PlayScreen({ session }: { session: GameSession }) {
           </div>
         </div>
         <PlayerStrip colour={you} name="You">
-          {state(you)}
+          {status === 'you' && (
+            <span className={check ? 'state alert' : 'state go'}>{check ? 'You’re in check' : 'Your move'}</span>
+          )}
         </PlayerStrip>
+        <p className="vh" role="status">
+          {spoken(shown)}
+        </p>
       </div>
       {choosing ? (
         <NewGame
@@ -89,18 +116,7 @@ export function PlayScreen({ session }: { session: GameSession }) {
           onKeep={running ? () => setChoosing(false) : undefined}
         />
       ) : (
-        <div className="side">
-          <section className="notice sheet">
-            <h1>{ended ? ended.head : 'No bot yet'}</h1>
-            <p>{ended ? ended.why : 'You move both sides for now. The bot comes in milestone 4.'}</p>
-          </section>
-          <div className="controls">
-            <button type="button" className="btn" onClick={() => openNewGame(shown)}>
-              <Icon name="plus" />
-              New game
-            </button>
-          </div>
-        </div>
+        <GamePanel game={shown} onNewGame={openNewGame} onRetry={retry} />
       )}
     </div>
   );

@@ -83,7 +83,7 @@ test.describe('moving a piece', () => {
   });
 
   test('a clicked piece glides to its square, a dragged piece stays where it was let go', async ({ page }) => {
-    await openGame(page);
+    await openGame(page, '', { next: 'e4 e5' });
     await page.evaluate(() => {
       const root = document.documentElement;
       root.dataset.glides = '0';
@@ -96,9 +96,12 @@ test.describe('moving a piece', () => {
     await square(page, 'e4').click();
     await expectPieces(page, 'e4');
     expect(await glides()).toBe('1');
-    await drag(page, 'e7', 'e5');
+    // The bot has no hand on the board, so its pieces glide too.
     await expectPieces(page, 'e4 e5');
-    expect(await glides()).toBe('1');
+    expect(await glides()).toBe('2');
+    await drag(page, 'g1', 'f3');
+    await expectPieces(page, 'e4 e5 Nf3');
+    expect(await glides()).toBe('2');
   });
 
   test('works with the keyboard alone', async ({ page }) => {
@@ -213,7 +216,7 @@ test.describe('the board shows', () => {
     const ordinary = await background(page, 'e8');
     await expect(page.getByText('In check')).toHaveCount(0);
     await drag(page, 'd1', 'h5');
-    await expect(page.getByText('In check')).toBeVisible();
+    await expect(page.getByText('In check, thinking')).toBeVisible();
     expect(await background(page, 'e8')).not.toBe(ordinary);
   });
 
