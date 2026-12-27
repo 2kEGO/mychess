@@ -1,0 +1,32 @@
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+import { defineConfig } from '@playwright/test';
+
+// The tests build and serve their own copy, so the app you play on (port 4820) is never touched.
+const port = 4822;
+const app = 'node_modules/.cache/mychess/test-app';
+const vite = `"${process.execPath}" node_modules/vite/bin/vite.js`;
+
+// Opera GX is the default browser on this PC, so it matters most. Every test run uses a temporary, empty profile.
+const opera = join(process.env.LOCALAPPDATA ?? '', 'Programs/Opera GX/opera.exe');
+
+export default defineConfig({
+  testDir: 'tests/browser',
+  outputDir: 'node_modules/.cache/mychess/test-results',
+  fullyParallel: true,
+  workers: 6,
+  reporter: 'list',
+  timeout: 15_000,
+  expect: { timeout: 4_000 },
+  use: { baseURL: `http://localhost:${port}`, viewport: { width: 1920, height: 960 }, actionTimeout: 4_000 },
+  projects: [
+    ...(existsSync(opera) ? [{ name: 'opera', use: { launchOptions: { executablePath: opera } } }] : []),
+    { name: 'chrome', use: { channel: 'chrome' } },
+    { name: 'edge', use: { channel: 'msedge' } },
+  ],
+  webServer: {
+    command: `${vite} build --outDir ${app} --emptyOutDir --logLevel warn && ${vite} preview --outDir ${app} --port ${port}`,
+    url: `http://localhost:${port}`,
+    reuseExistingServer: false,
+  },
+});

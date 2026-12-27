@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+  <title>Personal Chess Academy</title>
+  <rect width="48" height="48" rx="9" fill="#1b3037" />
+  <path d="M11.500 29.500h12v12h-12z" fill="#e4eae5" />
+  <path d="M11.500 18h12v10h-12zM11.500 6.500h12v10h-12z" fill="#5f868d" />
+  <path d="M25 6.500h12v10H25z" fill="#f6e17c" />
+</svg>

@@ -1,0 +1,7 @@
+# Downloaded or generated, can always be recreated
+.tools/
+node_modules/
+dist/
+
+# Personal settings of this PC
+.claude/settings.local.json

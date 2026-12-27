@@ -1,0 +1,25 @@
+/* Every colour of the app, for both looks. Change the look here; no other file names a colour. */
+:root {
+  color-scheme: light;
+
+  --table: #d8e0de; /* page background */
+  --table-deep: #c8d3d1; /* background of a control under the mouse */
+  --sheet: #fbfcfa; /* scoresheet paper */
+  --ink: #14282e; /* text and main actions */
+  --ink-2: #3b5259; /* secondary text */
+  --edge: rgb(20 40 46 / 14%); /* thin outline around the paper */
+  --copy: #efe0a0; /* yellow carbon copy under the paper */
+  --mark: #f6e17c; /* yellow square in the logo */
+}
+
+[data-look="dark"] {
+  color-scheme: dark;
+
+  --table: #15252a;
+  --table-deep: #20353b;
+  --sheet: #22363c;
+  --ink: #edf2ef;
+  --ink-2: #b9c9c9;
+  --edge: rgb(0 0 0 / 50%);
+  --copy: #6b6338;
+}

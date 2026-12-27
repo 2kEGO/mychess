@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Personal Chess Academy</title>
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <script>
+      // Runs before anything is drawn, so a remembered dark look never flashes white. Saved by src/ui/shared/look.ts.
+      document.documentElement.dataset.look = localStorage.getItem('look') === 'dark' ? 'dark' : 'light';
+    </script>
+    <link rel="stylesheet" href="/src/ui/styles/index.css" />
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
