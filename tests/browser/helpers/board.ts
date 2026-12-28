@@ -18,7 +18,7 @@ export async function startGame(page: Page, { you, level }: Setup = {}): Promise
 }
 
 /** Puts an engine in place of Stockfish that knows only this written game. In any other position it thinks for ever. */
-async function replaceEngine(page: Page, game: string): Promise<void> {
+export async function replaceEngine(page: Page, game: string): Promise<void> {
   const known = choices(game).map(({ from, to, promotion = '' }) => from + to + promotion);
   const engine = `
     const known = ${JSON.stringify(known)};
@@ -35,7 +35,10 @@ async function replaceEngine(page: Page, game: string): Promise<void> {
         postMessage('bestmove ' + next);
       }
     };`;
-  await page.route('**/engine/*.js', (route) => route.fulfill({ contentType: 'text/javascript', body: engine }));
+  // For all tabs, so a test can close one and go on in another.
+  await page
+    .context()
+    .route('**/engine/*.js', (route) => route.fulfill({ contentType: 'text/javascript', body: engine }));
 }
 
 /**

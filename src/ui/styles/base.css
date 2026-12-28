@@ -51,6 +51,12 @@ button {
 .btn:active {
   transform: translateY(1px);
 }
+.btn:disabled {
+  background: none;
+  opacity: 0.45;
+  cursor: default;
+  transform: none;
+}
 /* The one action most people want here. */
 .btn.main {
   min-height: 50px;
@@ -61,6 +67,27 @@ button {
 }
 .btn.main:hover {
   background: var(--ink-2);
+}
+/* The one that is used most during a game. */
+.btn.strong {
+  min-height: 50px;
+  box-shadow: inset 0 0 0 1.5px var(--ink);
+  font-size: 17px;
+}
+.btn.strong:enabled {
+  background: var(--sheet);
+}
+.btn.strong:enabled:hover {
+  background: var(--table-deep);
+}
+/* Ends a game. */
+.btn.danger {
+  background: var(--red);
+  box-shadow: none;
+  color: var(--on-red);
+}
+.btn.danger:hover {
+  background: var(--red-deep);
 }
 
 :focus-visible {

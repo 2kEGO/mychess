@@ -12,6 +12,9 @@ const vite = `"${process.execPath}" node_modules/vite/bin/vite.js`;
 // Opera GX is the default browser on this PC, so it matters most. Every test run uses a temporary, empty profile.
 const opera = join(process.env.LOCALAPPDATA ?? '', 'Programs/Opera GX/opera.exe');
 
+// As in daily use, the browser keeps a page in memory for a while after you leave it. Playwright would turn that off.
+const launchOptions = { ignoreDefaultArgs: ['--disable-back-forward-cache'] };
+
 export default defineConfig({
   testDir: 'tests/browser',
   outputDir: `${cache}/results`,
@@ -22,9 +25,11 @@ export default defineConfig({
   expect: { timeout: 4_000 },
   use: { baseURL: `http://localhost:${port}`, viewport: { width: 1920, height: 960 }, actionTimeout: 4_000 },
   projects: [
-    ...(existsSync(opera) ? [{ name: 'opera', use: { launchOptions: { executablePath: opera } } }] : []),
-    { name: 'chrome', use: { channel: 'chrome' } },
-    { name: 'edge', use: { channel: 'msedge' } },
+    ...(existsSync(opera)
+      ? [{ name: 'opera', use: { launchOptions: { ...launchOptions, executablePath: opera } } }]
+      : []),
+    { name: 'chrome', use: { channel: 'chrome', launchOptions } },
+    { name: 'edge', use: { channel: 'msedge', launchOptions } },
   ],
   webServer: {
     command: `${vite} build --outDir ${app} --emptyOutDir --logLevel warn && ${vite} preview --outDir ${app} --port ${port}`,

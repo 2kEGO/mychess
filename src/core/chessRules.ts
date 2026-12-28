@@ -10,7 +10,14 @@ export function readMove(fen: string, san: string): MoveChoice {
 /** The rules of chess. The only file that knows the chess.js library. */
 export class ChessRules {
   readonly #chess = new Chess();
-  #position = this.#read();
+  #position: Position;
+
+  /** Starts a game, or sets one up from its moves. A move that is not legal is an error. */
+  constructor(moves: readonly MoveChoice[] = []) {
+    // All the moves first: reading the position after each of them would take half a second in a very long game.
+    for (const move of moves) this.#chess.move(move);
+    this.#position = this.#read();
+  }
 
   position(): Position {
     return this.#position;

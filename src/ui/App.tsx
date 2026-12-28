@@ -1,8 +1,8 @@
-import type { GameSession } from '../core/gameSession.ts';
-import { PlayScreen } from './play/PlayScreen.tsx';
+import type { ReactNode } from 'react';
 import { LookOption } from './shared/LookOption.tsx';
 
-export function App({ session }: { session: GameSession }) {
+/** The frame around every screen. */
+export function App({ children }: { children: ReactNode }) {
   return (
     <div className="app">
       <header className="rail">
@@ -20,9 +20,7 @@ export function App({ session }: { session: GameSession }) {
         </div>
         <LookOption />
       </header>
-      <main className="stage">
-        <PlayScreen session={session} />
-      </main>
+      <main className="stage">{children}</main>
     </div>
   );
 }

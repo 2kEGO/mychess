@@ -5,14 +5,14 @@ interface Quiet {
   allow(problem: RegExp): void;
 }
 
-/** Every browser test also fails when the app logs a problem or contacts anything outside this PC. */
+/** Every browser test also fails when the app logs a problem in any tab, or contacts anything outside this PC. */
 export const test = base.extend<{ quiet: Quiet }>({
   quiet: [
-    async ({ context, page, baseURL }, use) => {
+    async ({ context, baseURL }, use) => {
       const problems: string[] = [];
       const allowed: RegExp[] = [];
-      page.on('pageerror', (error) => problems.push(`error: ${error.message}`));
-      page.on('console', (message) => {
+      context.on('weberror', (error) => problems.push(`error: ${error.error().message}`));
+      context.on('console', (message) => {
         if (message.type() === 'error' || message.type() === 'warning') problems.push(`console: ${message.text()}`);
       });
       context.on('request', (request) => {

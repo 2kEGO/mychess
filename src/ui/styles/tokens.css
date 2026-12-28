@@ -14,6 +14,7 @@
   --field: #768b8a; /* outline of choices */
   --red: #b8321d; /* check, and actions that end a game. Nothing else is red */
   --on-red: #ffffff;
+  --red-deep: #9e2b19; /* red action under the mouse */
 
   /* The board looks the same in both looks, except for its frame. */
   --frame: #1b3037;
@@ -47,6 +48,7 @@
   --field: #7d969c;
   --red: #e4634c;
   --on-red: #14181a;
+  --red-deep: #e97c69;
 
   --frame: #0b1418;
   --frame-text: #9fb3b5;

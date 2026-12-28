@@ -1,15 +1,19 @@
 import { ChessRules } from './chessRules.ts';
-import type { GameSetup, Move, MoveChoice, Position } from './types.ts';
+import { Listeners } from './listeners.ts';
+import type { GameRecord, GameSetup, Move, MoveChoice, Position } from './types.ts';
+import { canUndo, yourLastMove } from './undoPolicy.ts';
 
 /** Who has to act now. "stuck" means that the bot could not answer and has to be asked again. */
 export type Status = 'you' | 'bot' | 'stuck' | 'ended';
 
 /** Everything the screens show about the current game. */
-export interface GameState extends GameSetup, Position {
-  /** Different for every game, so a saved game can be found again. */
-  id: string;
+export interface GameState extends GameRecord, Position {
   status: Status;
-  moves: readonly Move[];
+}
+
+/** The part of a game that is stored. */
+export function recordOf({ id, you, level, startedAt, moves, takenBack, ending }: GameRecord): GameRecord {
+  return { id, you, level, startedAt, moves, takenBack, ending };
 }
 
 /** Whoever plays the bot's side. */
@@ -18,10 +22,15 @@ export interface Opponent {
   chooseMove(game: GameState, signal: AbortSignal): Promise<MoveChoice>;
 }
 
+/** The game with one more move, which was played just now. */
+function withMove(game: GameState, move: Move): GameState {
+  return { ...game, moves: [...game.moves, { ...move, at: Date.now() }] };
+}
+
 /** The current game. This is the only place where a game can change. */
 export class GameSession {
   readonly #opponent: Opponent;
-  readonly #listeners = new Set<() => void>();
+  readonly #listeners = new Listeners();
   #rules = new ChessRules();
   #state: GameState | null = null;
   /** The question the bot is thinking about. */
@@ -35,23 +44,56 @@ export class GameSession {
   getState = (): GameState | null => this.#state;
 
   /** Calls the listener after every change, until the returned function is called. */
-  subscribe = (listener: () => void): (() => void) => {
-    this.#listeners.add(listener);
-    return () => this.#listeners.delete(listener);
-  };
+  subscribe = this.#listeners.add;
 
   /** Starts a new game. A game that was still running is gone. */
   start = ({ you, level }: GameSetup): void => {
     this.#question.abort();
     this.#rules = new ChessRules();
-    this.#continue({ id: crypto.randomUUID(), you, level, moves: [] });
+    const id = crypto.randomUUID();
+    this.#continue({ id, you, level, startedAt: Date.now(), moves: [], takenBack: [], ending: null });
+  };
+
+  /** Starts again from the first move, with the same colour and level. */
+  restart = (): void => {
+    if (this.#state) this.start(this.#state);
+  };
+
+  /** Goes on with a stored game. One that cannot be read is an error, and changes nothing. */
+  resume = (record: GameRecord): void => {
+    this.#rules = new ChessRules(record.moves);
+    this.#question.abort();
+    this.#continue(record);
   };
 
   /** Plays your move. Does nothing when it is not your turn, or when the move is not legal. */
   play = (choice: MoveChoice): void => {
     if (this.#state?.status !== 'you') return;
     const move = this.#rules.play(choice);
-    if (move) this.#continue({ ...this.#state, moves: [...this.#state.moves, move] });
+    if (move) this.#continue(withMove(this.#state, move));
+  };
+
+  /**
+   * Takes back your last move and everything after it, so it is your turn again. That also opens a game again that had
+   * ended with those moves.
+   */
+  undo = (): void => {
+    const game = this.#state;
+    if (!game || !canUndo(game)) return;
+    this.#question.abort();
+    const keep = yourLastMove(game);
+    const moves = game.moves.slice(0, keep);
+    this.#rules = new ChessRules(moves);
+    const taken = { fen: this.#rules.position().fen, moves: game.moves.slice(keep), ending: game.ending };
+    this.#continue({ ...game, moves, takenBack: [...game.takenBack, taken], ending: null });
+  };
+
+  /** Gives the game up. This is final. */
+  resign = (): void => {
+    const game = this.#state;
+    if (!game || game.ending) return;
+    this.#question.abort();
+    this.#continue({ ...game, ending: { winner: game.you === 'w' ? 'b' : 'w', reason: 'resignation' } });
   };
 
   /** Asks the bot again after it could not answer. */
@@ -59,11 +101,17 @@ export class GameSession {
     if (this.#state?.status === 'stuck') this.#continue(this.#state);
   };
 
+  /** Stops the bot for good, because the game goes on somewhere else. */
+  stop = (): void => this.#question.abort();
+
   /** Shows the game as it stands now. When it is the bot's turn, the bot starts thinking. */
-  #continue({ id, you, level, moves }: Pick<GameState, 'id' | 'you' | 'level' | 'moves'>): void {
+  #continue(record: GameRecord): void {
     const position = this.#rules.position();
-    const status = position.ending ? 'ended' : position.turn === you ? 'you' : 'bot';
-    const game: GameState = { ...position, id, you, level, status, moves };
+    // The rules know every ending except a resignation.
+    const ending = position.ending ?? record.ending;
+    const status = ending ? 'ended' : position.turn === record.you ? 'you' : 'bot';
+    const legalMoves = ending ? [] : position.legalMoves;
+    const game: GameState = { ...recordOf(record), ...position, legalMoves, ending, status };
     this.#show(game);
     if (status === 'bot') void this.#askBot(game);
   }
@@ -81,12 +129,12 @@ export class GameSession {
       if (signal.aborted) return;
       console.error('The bot could not move:', problem);
     }
-    if (move) this.#continue({ ...game, moves: [...game.moves, move] });
+    if (move) this.#continue(withMove(game, move));
     else this.#show({ ...game, status: 'stuck' });
   }
 
   #show(state: GameState): void {
     this.#state = state;
-    for (const listener of this.#listeners) listener();
+    this.#listeners.tell();
   }
 }

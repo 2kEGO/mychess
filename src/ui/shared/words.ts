@@ -18,10 +18,12 @@ export function pieceName(code: PieceCode): string {
 
 /** Says how a game ended for you. `halfMoves` counts the moves of both players. */
 export function endingText({ winner, reason }: Ending, you: Colour, halfMoves: number): { head: string; why: string } {
+  const moves = Math.ceil(halfMoves / 2);
   return {
     head: winner === null ? 'Draw' : winner === you ? 'You won' : 'You lost',
     why: {
-      checkmate: `Checkmate on move ${Math.ceil(halfMoves / 2)}`,
+      checkmate: `Checkmate on move ${moves}`,
+      resignation: `You resigned after ${moves} ${moves === 1 ? 'move' : 'moves'}`,
       stalemate: 'Stalemate: no legal move left',
       insufficient: 'Too few pieces left to checkmate',
       threefold: 'The same position came up three times',

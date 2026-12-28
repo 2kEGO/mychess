@@ -1,10 +1,14 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { ChessRules } from '../../core/chessRules.ts';
 import type { GameSession, GameState } from '../../core/gameSession.ts';
-import type { GameSetup } from '../../core/types.ts';
+import type { GameSetup, MoveChoice } from '../../core/types.ts';
+import { canUndo, yourLastMove } from '../../core/undoPolicy.ts';
+import type { Autosave } from '../../storage/autosave.ts';
 import { NewGame } from '../new-game/NewGame.tsx';
 import { botName } from '../shared/words.ts';
 import { Board } from './Board.tsx';
+import { EndGameQuestion, type Question } from './EndGameQuestion.tsx';
+import { GameControls } from './GameControls.tsx';
 import { GamePanel } from './GamePanel.tsx';
 import { PlayerStrip } from './PlayerStrip.tsx';
 
@@ -12,56 +16,112 @@ const START = new ChessRules().position();
 const RANKS = ['8', '7', '6', '5', '4', '3', '2', '1'];
 const FILES = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'];
 
-/** What the bot just played, for people who cannot see the board. */
-function spoken({ you, level, turn, moves, check, ending }: GameState): string {
+/** What is beside the board: the form for a new game, or the running game with its buttons or a question. */
+type Panel = 'new game' | 'buttons' | Question;
+
+/** The places where the focus can go on after a button. */
+const FOCUS = {
+  board: '.squares [tabindex="0"]',
+  setup: '.setup input:checked',
+  afterwards: '.controls .main',
+} as const;
+
+/** What just happened, for people who cannot see the board. */
+function spoken({ you, level, turn, fen, moves, takenBack, check, ending }: GameState): string {
+  // The paper beside the board says that you resigned.
+  if (ending?.reason === 'resignation') return '';
+  const next = ending ? '' : check ? ' You’re in check.' : ' Your move.';
+  const undone = takenBack.at(-1);
+  if (undone?.fen === fen) return `You took back ${undone.moves[0]?.san}.${next}`;
   const last = moves.at(-1);
   if (!last || turn !== you) return '';
-  const next = ending ? '' : check ? ' You’re in check.' : ' Your move.';
   return `${botName(level)} played ${last.san}.${next}`;
 }
 
-export function PlayScreen({ session }: { session: GameSession }) {
+interface PlayScreenProps {
+  session: GameSession;
+  autosave: Autosave;
+}
+
+export function PlayScreen({ session, autosave }: PlayScreenProps) {
   const game = useSyncExternalStore(session.subscribe, session.getState);
+  const isSaved = useSyncExternalStore(autosave.subscribe, autosave.works);
   const [setup, setSetup] = useState<GameSetup>({ you: 'w', level: 'medium' });
-  const [choosing, setChoosing] = useState(true);
+  const [panel, setPanel] = useState<Panel>(game ? 'buttons' : 'new game');
   const screen = useRef<HTMLDivElement>(null);
-
-  function focusOn(selector: string): void {
-    screen.current?.querySelector<HTMLElement>(selector)?.focus({ preventScroll: true });
-  }
-  const focusBoard = () => focusOn('.squares [tabindex="0"]');
-
-  // The button that switches between the panels disappears with its panel, so the focus moves on.
-  const wasChoosing = useRef(choosing);
-  useEffect(() => {
-    if (wasChoosing.current === choosing) return;
-    wasChoosing.current = choosing;
-    if (choosing) focusOn('.setup input:checked');
-    else focusBoard();
-  });
+  /** Where the focus goes after the next change, because the button that was used disappears with it. */
+  const nextFocus = useRef<string | null>(null);
 
   // While you choose, the board already shows how the new game will begin.
-  const preview: GameState = { ...START, ...setup, id: `new ${setup.you}`, status: 'you', moves: [] };
-  const shown = choosing || !game ? preview : game;
+  const preview: GameState = {
+    ...START,
+    ...setup,
+    id: `new ${setup.you}`,
+    startedAt: 0,
+    status: 'you',
+    moves: [],
+    takenBack: [],
+  };
+  const choosing = panel === 'new game' || !game;
+  const shown = choosing ? preview : game;
   const status = choosing ? null : shown.status;
   const { you, level, moves, check } = shown;
   const bot = you === 'w' ? 'b' : 'w';
   // There is only something to lose once you have made a move yourself.
-  const running = game !== null && !game.ending && game.moves.length > (game.you === 'w' ? 0 : 1);
+  const running = game !== null && !game.ending && yourLastMove(game) >= 0;
+  const asking = panel === 'resign' || panel === 'restart' ? panel : null;
+  const question = running ? asking : null;
+
+  useEffect(() => {
+    // The bot may end the game while a question is open. Then there is nothing left to ask.
+    if (asking && !question) show('buttons', FOCUS.afterwards);
+    else if (nextFocus.current) {
+      screen.current?.querySelector<HTMLElement>(nextFocus.current)?.focus({ preventScroll: true });
+      nextFocus.current = null;
+    }
+  });
+
+  function show(next: Panel, focus: string): void {
+    setPanel(next);
+    nextFocus.current = focus;
+  }
 
   function openNewGame(): void {
     setSetup({ you, level });
-    setChoosing(true);
+    show('new game', FOCUS.setup);
   }
 
   function startGame(): void {
     session.start(setup);
-    setChoosing(false);
+    show('buttons', FOCUS.board);
+  }
+
+  function restart(): void {
+    session.restart();
+    show('buttons', FOCUS.board);
+  }
+
+  function resign(): void {
+    session.resign();
+    show('buttons', FOCUS.afterwards);
+  }
+
+  function undo(): void {
+    session.undo();
+    // The button keeps the focus while it can be used again.
+    const now = session.getState();
+    if (shown.ending || !now || !canUndo(now)) show('buttons', FOCUS.board);
   }
 
   function retry(): void {
     session.retry();
-    focusBoard();
+    show('buttons', FOCUS.board);
+  }
+
+  /** Playing on also answers a question that is open. */
+  function move(choice: MoveChoice): void {
+    setPanel('buttons');
+    session.play(choice);
   }
 
   return (
@@ -91,7 +151,7 @@ export function PlayScreen({ session }: { session: GameSession }) {
             moves={moves}
             bottom={you}
             movable={status === 'you' ? you : null}
-            onMove={session.play}
+            onMove={move}
           />
           <div className="files" aria-hidden="true">
             {(you === 'w' ? FILES : FILES.toReversed()).map((file) => (
@@ -113,10 +173,27 @@ export function PlayScreen({ session }: { session: GameSession }) {
           setup={setup}
           onChange={setSetup}
           onStart={startGame}
-          onKeep={running ? () => setChoosing(false) : undefined}
+          onKeep={running ? () => show('buttons', FOCUS.board) : undefined}
         />
       ) : (
-        <GamePanel game={shown} onNewGame={openNewGame} onRetry={retry} />
+        <GamePanel game={shown} isSaved={isSaved}>
+          {question ? (
+            <EndGameQuestion
+              question={question}
+              onYes={question === 'resign' ? resign : restart}
+              onKeep={() => show('buttons', `[data-asks="${question}"]`)}
+            />
+          ) : (
+            <GameControls
+              game={shown}
+              onUndo={undo}
+              onResign={() => setPanel('resign')}
+              onRestart={running ? () => setPanel('restart') : restart}
+              onNewGame={openNewGame}
+              onRetry={retry}
+            />
+          )}
+        </GamePanel>
       )}
     </div>
   );

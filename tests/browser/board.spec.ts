@@ -204,7 +204,8 @@ test.describe('the board shows', () => {
   test('the last move on both of its squares', async ({ page }) => {
     await openGame(page);
     const ordinary = await background(page, 'e2');
-    await openGame(page, 'e4');
+    await drag(page, 'e2', 'e4');
+    await expectPieces(page, 'e4');
     const last = await background(page, 'e4');
     expect(last).not.toBe(ordinary);
     expect(await background(page, 'e2')).toBe(last);

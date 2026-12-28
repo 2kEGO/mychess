@@ -294,22 +294,48 @@
 .choosing .side {
   max-height: calc(100dvh - 2 * var(--pad-y));
 }
+/* A button takes a whole row, unless it is a half or a third of one. */
 .controls {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(6, 1fr);
   gap: 8px;
 }
-.controls p,
-.controls .btn:only-of-type {
-  grid-column: 1 / -1;
+.controls > * {
+  grid-column: span 6;
+}
+.controls > .half {
+  grid-column: span 3;
+}
+.controls > .third {
+  grid-column: span 2;
+  gap: 7px;
+  padding: 0 6px;
+  font-size: 15px;
 }
 .controls p {
   line-height: 1.3;
+}
+/* A question is as high as the button it replaces, so nothing moves. */
+.controls .ask {
+  display: grid;
+  align-content: center;
+  min-height: 50px;
+}
+.ask b {
+  font-size: 17px;
 }
 .notice {
   display: grid;
   gap: 8px;
   padding: 28px 32px 32px;
+}
+/* Alone on the screen, without a board. */
+.elsewhere {
+  width: min(460px, 100% - 48px);
+  margin: 16px 24px;
+}
+.elsewhere .btn {
+  margin-top: 12px;
 }
 .notice h1 {
   font-size: 30px;
@@ -343,6 +369,12 @@
     --panel: 300px;
     --gap: 18px;
   }
+  .controls > .third {
+    flex-direction: column;
+    gap: 3px;
+    padding: 7px 2px;
+    font-size: 14px;
+  }
 }
 
 /* Tablet held upright: the paper moves under the board */
@@ -367,6 +399,27 @@
   }
   .choosing .side {
     max-height: none;
+  }
+  /* The buttons share one row, close to the board. */
+  .play:not(.choosing) .controls {
+    order: -1;
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .play:not(.choosing) .controls > * {
+    grid-column: span 2;
+  }
+  .play:not(.choosing) .controls > :is(.strong, .half, .third) {
+    grid-column: span 1;
+  }
+  .play:not(.choosing) .controls > .whole {
+    grid-column: 1 / -1;
+  }
+  .play:not(.choosing) .controls > .btn {
+    flex-direction: row;
+    gap: 7px;
+    min-height: 48px;
+    padding: 0 8px;
+    font-size: 15px;
   }
   .notice {
     gap: 4px;

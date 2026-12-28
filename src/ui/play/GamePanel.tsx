@@ -1,10 +1,9 @@
+import type { ReactNode } from 'react';
 import type { GameState } from '../../core/gameSession.ts';
-import { Icon } from '../shared/Icon.tsx';
 import { endingText } from '../shared/words.ts';
 
 /** What the app cannot do yet, and the milestone that brings it. A line goes away when its milestone is done. */
 const STILL_TO_COME = [
-  ['Undo, resign, restart', 6],
   ['Evaluation bar', 7],
   ['Move list', 8],
   ['Saved games', 10],
@@ -12,30 +11,21 @@ const STILL_TO_COME = [
 
 interface GamePanelProps {
   game: GameState;
-  onNewGame: () => void;
-  /** Asks the bot again after it could not move. */
-  onRetry: () => void;
+  /** False when the browser could not store the game. */
+  isSaved: boolean;
+  /** The buttons under the paper. */
+  children: ReactNode;
 }
 
 /** The paper beside the board during a game, with the buttons under it. */
-export function GamePanel({ game, onNewGame, onRetry }: GamePanelProps) {
-  const stuck = game.status === 'stuck';
+export function GamePanel({ game, isSaved, children }: GamePanelProps) {
   return (
     <div className="side">
       <section className="notice sheet" aria-live="polite">
         <Notice {...game} />
+        {!isSaved && !game.ending && <p>This browser can’t save your game. Refreshing or closing the page ends it.</p>}
       </section>
-      <div className="controls">
-        {stuck && (
-          <button type="button" className="btn main" onClick={onRetry}>
-            Try again
-          </button>
-        )}
-        <button type="button" className={game.ending ? 'btn main' : 'btn'} onClick={onNewGame}>
-          <Icon name="plus" />
-          New game
-        </button>
-      </div>
+      {children}
     </div>
   );
 }
@@ -69,7 +59,6 @@ function Notice({ status, ending, you, moves }: GameState) {
           </div>
         ))}
       </dl>
-      <p>Until milestone 6, refreshing or closing the page ends your game.</p>
     </>
   );
 }

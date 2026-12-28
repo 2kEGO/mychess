@@ -16,10 +16,10 @@ const never = new AbortController().signal;
 /** The game after these moves, with the bot to move. */
 function gameAfter(game: string, level: Level): GameState {
   const rules = new ChessRules();
-  const moves = choices(game).map((choice) => rules.play(choice) as Move);
+  const moves = choices(game).map((choice) => ({ ...(rules.play(choice) as Move), at: 0 }));
   const position = rules.position();
   const you = position.turn === 'w' ? 'b' : 'w';
-  return { ...position, id: 'test', you, level, status: 'bot', moves };
+  return { ...position, id: 'test', you, level, startedAt: 0, status: 'bot', moves, takenBack: [] };
 }
 
 /** What a bot of this level plays after this game, tried out many times, written as on a scoresheet. */

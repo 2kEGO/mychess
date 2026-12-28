@@ -1,46 +1,9 @@
 import { describe, expect, test, vi } from 'vitest';
-import { GameSession, type GameState, type Opponent } from '../../src/core/gameSession.ts';
-import type { MoveChoice, Square } from '../../src/core/types.ts';
-import { choices, GAMES } from './games.ts';
+import { GAMES } from './games.ts';
+import { setUp, written } from './testBot.ts';
 
 const asWhite = { you: 'w', level: 'medium' } as const;
 const asBlack = { you: 'b', level: 'easy' } as const;
-
-/** A bot that answers only when the test says so. */
-class TestBot implements Opponent {
-  asked: { game: GameState; signal: AbortSignal }[] = [];
-  #answers: PromiseWithResolvers<MoveChoice>[] = [];
-
-  chooseMove(game: GameState, signal: AbortSignal): Promise<MoveChoice> {
-    const answer = Promise.withResolvers<MoveChoice>();
-    this.asked.push({ game, signal });
-    this.#answers.push(answer);
-    return answer.promise;
-  }
-
-  /** Answers a question of the session, normally the last one. The move is written like "e7e5". */
-  async plays(move: string, question = this.#answers.length - 1): Promise<void> {
-    this.#answers[question]?.resolve({ from: move.slice(0, 2) as Square, to: move.slice(2, 4) as Square });
-    await settled();
-  }
-
-  async breaks(): Promise<void> {
-    this.#answers.at(-1)?.reject(new Error('engine gone'));
-    await settled();
-  }
-}
-
-const settled = () => new Promise((resolve) => setTimeout(resolve));
-const written = (session: GameSession) =>
-  session
-    .getState()
-    ?.moves.map((move) => move.san)
-    .join(' ');
-
-function setUp() {
-  const bot = new TestBot();
-  return { bot, session: new GameSession(bot) };
-}
 
 describe('new game', () => {
   test('there is no game, and nothing to play, until one is started', () => {
@@ -109,15 +72,11 @@ describe('taking turns', () => {
   });
 
   test('nobody is asked for a move after the game has ended', async () => {
-    const { session, bot } = setUp();
+    const { session, bot, go } = setUp();
     session.start(asWhite);
-    const game = choices(GAMES.whiteMates);
-    for (const [index, move] of game.entries()) {
-      if (index % 2 === 0) session.play(move);
-      else await bot.plays(move.from + move.to);
-    }
+    await go(GAMES.whiteMates);
     expect(session.getState()).toMatchObject({ status: 'ended', ending: { winner: 'w', reason: 'checkmate' } });
-    expect(bot.asked).toHaveLength(Math.floor(game.length / 2));
+    expect(bot.asked).toHaveLength(3);
   });
 });
 

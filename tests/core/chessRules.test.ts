@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { ChessRules, readMove } from '../../src/core/chessRules.ts';
+import type { MoveChoice } from '../../src/core/types.ts';
 import { choices, GAMES } from './games.ts';
 
 function rulesAfter(game: string): ChessRules {
@@ -116,6 +117,28 @@ describe('promotion', () => {
     const rules = rulesAfter(readyToPromote);
     expect(rules.play({ from: 'b7', to: 'a8', promotion: 'n' })).toMatchObject({ san: 'bxa8=N', promotion: 'n' });
     expect(pieces(rules)).toBe('N2qkbnr/2pppppp/2n5/8/8/8/1PPPPPPP/RNBQKBNR');
+  });
+});
+
+describe('a game that is set up from its moves', () => {
+  test.each([
+    ['castling, en passant and check', 'e4 e6 e5 d5 exd6 Nf6 Nf3 Be7 dxe7 Nc6 Bc4 a6 O-O a5 exd8=Q+'],
+    ['a finished game', GAMES.stalemate],
+    ['49 quiet moves', GAMES.fifty.split(' ').slice(0, 98).join(' ')],
+  ])('stands where it stood after playing them: %s', (_, game) => {
+    expect(new ChessRules(choices(game)).position()).toEqual(rulesAfter(game).position());
+  });
+
+  test('still counts the positions that came before', () => {
+    const moves = choices(GAMES.threefold);
+    const rules = new ChessRules(moves.slice(0, -1));
+    expect(rules.position().ending).toBeNull();
+    expect(rules.play(moves.at(-1) as MoveChoice)?.san).toBe('Ng8');
+    expect(rules.position().ending?.reason).toBe('threefold');
+  });
+
+  test('is refused when one of the moves is not legal', () => {
+    expect(() => new ChessRules([{ from: 'e2', to: 'e5' }])).toThrow();
   });
 });
 

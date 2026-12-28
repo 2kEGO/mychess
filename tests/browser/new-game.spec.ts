@@ -85,21 +85,18 @@ test('a new game replaces the running one', async ({ page }) => {
   await expect(page.locator('.strip').first()).toContainText('Easy bot');
 });
 
-test('there is no warning when there is nothing to lose', async ({ page }) => {
-  await openGame(page);
-  await newGame(page).click();
-  await expect(heading(page)).toBeVisible();
-  await expect(warning(page)).toHaveCount(0);
-  await openGame(page, 'f3 e5 g4 Qh4#');
-  await newGame(page).click();
-  await expect(heading(page)).toBeVisible();
-  await expect(warning(page)).toHaveCount(0);
-  // Only the bot has moved.
-  await openGame(page, 'e4', { you: 'Black' });
-  await newGame(page).click();
-  await expect(heading(page)).toBeVisible();
-  await expect(warning(page)).toHaveCount(0);
-});
+for (const [name, game, you] of [
+  ['before the first move', '', 'White'],
+  ['when only the bot has moved', 'e4', 'Black'],
+  ['when the game has ended', 'f3 e5 g4 Qh4#', 'White'],
+] as const) {
+  test(`there is no warning ${name}, because there is nothing to lose`, async ({ page }) => {
+    await openGame(page, game, { you });
+    await newGame(page).click();
+    await expect(heading(page)).toBeVisible();
+    await expect(warning(page)).toHaveCount(0);
+  });
+}
 
 test('the choices of the last game are proposed again', async ({ page }) => {
   await page.goto('/');

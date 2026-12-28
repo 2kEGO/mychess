@@ -78,11 +78,11 @@ export function NewGame({ setup, onChange, onStart, onKeep }: NewGameProps) {
       </div>
       <div className="controls">
         {onKeep && <p>Starting a new game ends the one you’re playing. It won’t be saved.</p>}
-        <button type="submit" className="btn main">
+        <button type="submit" className={onKeep ? 'btn main half' : 'btn main'}>
           Start game
         </button>
         {onKeep && (
-          <button type="button" className="btn" onClick={onKeep}>
+          <button type="button" className="btn half" onClick={onKeep}>
             Keep playing
           </button>
         )}

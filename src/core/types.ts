@@ -37,11 +37,37 @@ export interface Move extends MoveChoice {
   fen: string;
 }
 
-export type EndReason = 'checkmate' | 'stalemate' | 'insufficient' | 'threefold' | 'fifty';
+/** A move of a game, and when it was played. */
+export interface TimedMove extends Move {
+  /** In milliseconds, the way Date.now() counts them. */
+  at: number;
+}
+
+export type EndReason = 'checkmate' | 'resignation' | 'stalemate' | 'insufficient' | 'threefold' | 'fifty';
 
 export interface Ending {
   winner: Colour | null;
   reason: EndReason;
+}
+
+/** Moves that were taken back. They are kept, because they are often the mistakes worth looking at later. */
+export interface TakenBack {
+  /** The position they were played in. */
+  fen: string;
+  moves: readonly TimedMove[];
+  /** How the game had ended, when taking them back opened it again. */
+  ending: Ending | null;
+}
+
+/** A game as it is stored. Everything that is missing here follows from the moves. */
+export interface GameRecord extends GameSetup {
+  /** Different for every game, so a stored game can be found again. */
+  id: string;
+  /** In milliseconds, the way Date.now() counts them. */
+  startedAt: number;
+  moves: readonly TimedMove[];
+  takenBack: readonly TakenBack[];
+  ending: Ending | null;
 }
 
 export interface Position {
