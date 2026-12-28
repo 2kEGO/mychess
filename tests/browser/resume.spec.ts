@@ -1,38 +1,13 @@
 import type { BrowserContext, Page } from '@playwright/test';
-import type { GameRecord } from '../../src/core/types.ts';
 import { expect, overflow, test } from './helpers/app.ts';
 import { drag, expectPieces, openGame, replaceEngine, square, startGame } from './helpers/board.ts';
 import { textContrast } from './helpers/contrast.ts';
+import { storedGame } from './helpers/stored.ts';
 
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
 const heading = (page: Page, name: string) => page.getByRole('heading', { name, exact: true });
 const yourMove = (page: Page) => page.getByText('Your move', { exact: true });
 const thinking = (page: Page) => page.locator('.strip').first().getByText('Thinking', { exact: true });
-
-/** Reads the game that the browser has stored. With `change`, stores it again after that change. */
-function storedGame(page: Page, change?: (game: GameRecord) => void): Promise<GameRecord> {
-  return page.evaluate(
-    (code) =>
-      new Promise<GameRecord>((resolve, reject) => {
-        const opening = indexedDB.open('personal-chess-academy');
-        opening.onerror = () => reject(opening.error);
-        opening.onsuccess = () => {
-          const work = opening.result.transaction('current', 'readwrite');
-          const reading = work.objectStore('current').get('game');
-          reading.onsuccess = () => {
-            if (!code) return;
-            new Function('game', `(${code})(game)`)(reading.result);
-            work.objectStore('current').put(reading.result, 'game');
-          };
-          work.oncomplete = () => {
-            opening.result.close();
-            resolve(reading.result);
-          };
-        };
-      }),
-    change?.toString(),
-  );
-}
 
 test.describe('the game goes on where it was', () => {
   for (const [you, game, before] of [
@@ -191,9 +166,12 @@ test.describe('when the app is open in two tabs, only one has the game', () => {
     await openGame(page, 'e4 e5');
   });
 
-  test('in the other tab the bot stops thinking', async ({ page, context }) => {
+  test('in the other tab both engines stop: the one of the bot and the one of the evaluation bar', async ({
+    page,
+    context,
+  }) => {
     await openGame(page, 'e4');
-    await expect.poll(() => page.workers().length).toBe(1);
+    await expect.poll(() => page.workers().length).toBe(2);
     const second = await openTab(context);
     await expect(thinking(second)).toBeVisible();
     await expect.poll(() => page.workers().length).toBe(0);

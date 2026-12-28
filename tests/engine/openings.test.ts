@@ -1,9 +1,9 @@
 import { Chess } from 'chess.js';
 import { afterAll, describe, expect, test } from 'vitest';
+import { winChance } from '../../src/core/evaluation.ts';
 import { OPENINGS, openingMove } from '../../src/engine/opponent/openings.ts';
 import { StockfishClient } from '../../src/engine/stockfishClient.ts';
 import { toUci } from '../../src/engine/uciMoves.ts';
-import { winChance } from '../../src/engine/winChance.ts';
 import { choices } from '../core/games.ts';
 import { dice } from '../dice.ts';
 import { startInNode } from './nodeEngine.ts';

@@ -22,7 +22,7 @@ Your game is saved after every move. When you refresh the page, close it or clos
 | 4   | Stockfish connected (P02)                      | Done             |
 | 5   | Three levels (P02)                             | Done             |
 | 6   | Controls, undo, resume (P04)                   | Done             |
-| 7   | Evaluation bar (P08)                           |                  |
+| 7   | Evaluation bar (P08)                           | Ready to try out |
 | 8   | Game information (P05)                         |                  |
 | 9   | Result (P06)                                   |                  |
 | 10  | History, PGN, backup (P07)                     |                  |
@@ -59,6 +59,24 @@ How each level plays is set by a few numbers in `src/engine/opponent/profiles.ts
 
 The app uses the lite, single-threaded build of Stockfish 19, from version 19.0.2 of the npm package `stockfish`. Stockfish is free software under the GPL version 3. The licence is in `public/engine/LICENSE.txt`, and the source code is at <https://github.com/nmrugg/stockfish.js>.
 
+## The evaluation bar
+
+The bar beside the board shows who is better, according to Stockfish at full strength. Your side is at the bottom. The number means the same whichever side you play:
+
+| You see       | It means                                                      |
+| ------------- | ------------------------------------------------------------- |
+| +1.5          | White is better by about one and a half pawns                 |
+| −0.8          | Black is better by a little less than a pawn                  |
+| 0.0           | Both sides are equal                                          |
+| M3            | White can force checkmate in 3 moves                          |
+| −M3           | Black can force checkmate in 3 moves                          |
+| 1–0, 0–1, ½–½ | The game is over: White won, Black won, or a draw             |
+| –             | The engine could not start. It tries again with the next move |
+
+The bar is always there, but Stockfish does not think all the time. It has a first number after a tenth of a second. The final one comes after one second when it is your turn, and after 0.4 seconds when the bot is about to answer. Then the engine rests until the next move. These times are in `src/engine/evaluation/evaluationService.ts`.
+
+The final number is stored with the move, for the later Review Mode. The bar has a Stockfish of its own, so the bot and the bar never wait for each other. That takes about 150 MB of memory.
+
 ## Taking back moves
 
 You can take back as many moves as you like, at every level. The limit for each level is a number in `src/core/undoPolicy.ts`. The moves you take back are stored with the game, for the later Review Mode.
@@ -71,7 +89,7 @@ This project uses its own copy of Node in `.tools/node` (26.15.1), because the N
 $env:PATH = "$PWD\.tools\node;$env:PATH"
 npm run dev            # http://localhost:4821, separate from the real games
 npm run check          # types and code style
-npm test               # rules, bots and the start file
+npm test               # rules, bots, evaluation bar and the start file
 npm run test:browser   # the app in Opera GX, Chrome and Edge
 npm run build          # updates the app that the start file opens
 

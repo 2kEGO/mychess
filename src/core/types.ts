@@ -37,10 +37,15 @@ export interface Move extends MoveChoice {
   fen: string;
 }
 
+/** Hundredths of a pawn, or in how many moves checkmate can be forced. Above zero is good for the side it is seen from. */
+export type Score = { cp: number } | { mate: number };
+
 /** A move of a game, and when it was played. */
 export interface TimedMove extends Move {
   /** In milliseconds, the way Date.now() counts them. */
   at: number;
+  /** What Stockfish thinks of the position after the move, seen from White. Missing when it had no time to finish. */
+  evaluation?: Score;
 }
 
 export type EndReason = 'checkmate' | 'resignation' | 'stalemate' | 'insufficient' | 'threefold' | 'fifty';

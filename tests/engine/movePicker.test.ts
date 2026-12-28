@@ -1,9 +1,9 @@
 import { describe, expect, test } from 'vitest';
+import { winChance } from '../../src/core/evaluation.ts';
 import type { Level } from '../../src/core/types.ts';
 import { pickMove } from '../../src/engine/opponent/movePicker.ts';
 import { PROFILES } from '../../src/engine/opponent/profiles.ts';
 import type { ScoredMove } from '../../src/engine/stockfishClient.ts';
-import { winChance } from '../../src/engine/winChance.ts';
 import { dice } from '../dice.ts';
 
 /** How often each move is played, in percent, out of many picks. */

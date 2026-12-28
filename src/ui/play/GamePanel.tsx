@@ -4,7 +4,6 @@ import { endingText } from '../shared/words.ts';
 
 /** What the app cannot do yet, and the milestone that brings it. A line goes away when its milestone is done. */
 const STILL_TO_COME = [
-  ['Evaluation bar', 7],
   ['Move list', 8],
   ['Saved games', 10],
 ] as const;

@@ -2,12 +2,12 @@
 // Usage: node tests/bot-matches/accuracy.ts <level>...
 // Example: node tests/bot-matches/accuracy.ts medium hard
 import { ChessRules } from '../../src/core/chessRules.ts';
+import { winChance } from '../../src/core/evaluation.ts';
 import type { Level, Move, MoveChoice } from '../../src/core/types.ts';
 import { PROFILES } from '../../src/engine/opponent/profiles.ts';
 import { botMove } from '../../src/engine/opponent/stockfishOpponent.ts';
 import type { StockfishClient } from '../../src/engine/stockfishClient.ts';
 import { toUci } from '../../src/engine/uciMoves.ts';
-import { winChance } from '../../src/engine/winChance.ts';
 import { withEngines } from './engines.ts';
 import { personMove } from './person.ts';
 

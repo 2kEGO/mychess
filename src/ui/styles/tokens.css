@@ -25,6 +25,10 @@
   --last-light: #f6e17c; /* yellow: the last move. Nothing else on the board is yellow */
   --last-dark: #dfc147;
   --check: radial-gradient(circle, #e2452b 0 38%, #c9371f 62%, #a92c17 100%);
+  --bar-white: #f7f9f6; /* evaluation bar: White's part, and the number on Black's part */
+  --bar-black: #0a1215; /* the other way around */
+  --bar-middle: #7c969b; /* the line where both sides are equal */
+  --bar-edge: rgb(255 255 255 / 22%);
   --mark: #14282e; /* outline of the selected square */
   --mark-dot: rgb(20 40 46 / 42%); /* legal move */
   --mark-ring: rgb(20 40 46 / 50%); /* legal capture */

@@ -1,9 +1,10 @@
 // A simulated person, to try the levels out on. It plays about as well as the user, who is rated 1000 to 1200 in rapid
 // games on Chess.com. It is no more than a stand-in: how a level feels in the user's own games counts for more.
+
+import { winChance } from '../../src/core/evaluation.ts';
 import type { MoveChoice } from '../../src/core/types.ts';
 import type { StockfishClient } from '../../src/engine/stockfishClient.ts';
 import { fromUci, toUci } from '../../src/engine/uciMoves.ts';
-import { winChance } from '../../src/engine/winChance.ts';
 
 /**
  * How much of its chance to win the person gives away with its next move, in points of 100.

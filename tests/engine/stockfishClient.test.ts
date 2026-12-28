@@ -5,6 +5,17 @@ import { startInNode } from './nodeEngine.ts';
 /** Black can give checkmate with d8h4. */
 const MATE_IN_ONE = ['f2f3', 'e7e5', 'g2g4'];
 
+/** An engine that gives these lines as its answer to every question. */
+function saying(...answer: string[]): StartEngine {
+  return (onLine) => ({
+    send(command) {
+      const lines = { uci: ['uciok'], isready: ['readyok'], go: answer }[command.split(' ')[0] ?? ''];
+      if (lines) queueMicrotask(() => lines.forEach(onLine));
+    },
+    quit() {},
+  });
+}
+
 describe('the real engine', () => {
   const engine = new StockfishClient(startInNode);
   afterAll(() => engine.quit());
@@ -61,19 +72,23 @@ describe('the real engine', () => {
   });
 });
 
+test('a score that is only a bound does not count: the engine had no time to finish that depth', async () => {
+  const start = saying(
+    'info depth 16 seldepth 24 multipv 1 score cp 30 nodes 90000 nps 450000 time 200 pv e7e5 g1f3',
+    'info depth 17 seldepth 25 multipv 1 score cp 71 lowerbound nodes 130000 nps 450000 time 300 pv e7e5',
+    'bestmove e7e5 ponder g1f3',
+  );
+  const { lines } = await new StockfishClient(start).search({ moves: ['e2e4'], depth: 30, atMost: 300 });
+  expect(lines).toEqual([{ move: 'e7e5', score: { cp: 30 } }]);
+});
+
 describe('an engine that does not work', () => {
   afterEach(() => vi.useRealTimers());
   const question = { moves: [], depth: 1 };
 
   /** Starts a broken engine the first time, and one that always answers e2e4 after that. */
   function repaired(broken: StartEngine) {
-    const working: StartEngine = (onLine) => ({
-      send(command) {
-        const answer = { uci: 'uciok', isready: 'readyok', go: 'bestmove e2e4' }[command.split(' ')[0] ?? ''];
-        if (answer) queueMicrotask(() => onLine(answer));
-      },
-      quit() {},
-    });
+    const working = saying('bestmove e2e4');
     const quit = vi.fn();
     const starts: StartEngine[] = [(onLine, onProblem) => ({ ...broken(onLine, onProblem), quit })];
     return { engine: new StockfishClient((...calls) => (starts.shift() ?? working)(...calls)), quit };

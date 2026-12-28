@@ -2,6 +2,7 @@ import { type ReactNode, StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { GameSession } from './core/gameSession.ts';
 import { startInBrowser } from './engine/browserEngine.ts';
+import { EvaluationService } from './engine/evaluation/evaluationService.ts';
 import { StockfishOpponent } from './engine/opponent/stockfishOpponent.ts';
 import { StockfishClient } from './engine/stockfishClient.ts';
 import { Autosave } from './storage/autosave.ts';
@@ -25,8 +26,9 @@ function show(screen: ReactNode): void {
 
 const taken = await takeGame();
 if (taken) {
-  const stockfish = new StockfishClient(startInBrowser);
-  const session = new GameSession(new StockfishOpponent(stockfish));
+  // Two copies of Stockfish: the bot holds back, the evaluation bar must not. This way neither waits for the other.
+  const [botEngine, barEngine] = [new StockfishClient(startInBrowser), new StockfishClient(startInBrowser)];
+  const session = new GameSession(new StockfishOpponent(botEngine));
   const games = new GameRepository();
   try {
     const stored = await games.loadCurrent();
@@ -35,9 +37,12 @@ if (taken) {
     console.error('The stored game could not be opened:', problem);
   }
   const autosave = new Autosave(session, (game) => games.saveCurrent(game));
-  show(<PlayScreen session={session} autosave={autosave} />);
+  const evaluation = new EvaluationService(session, barEngine);
+  show(<PlayScreen session={session} autosave={autosave} evaluation={evaluation} />);
   await taken.lost;
   session.stop();
-  stockfish.quit();
+  evaluation.stop();
+  botEngine.quit();
+  barEngine.quit();
 }
 show(<OpenElsewhere />);

@@ -17,23 +17,39 @@ export async function startGame(page: Page, { you, level }: Setup = {}): Promise
   await page.getByRole('button', { name: 'Start game' }).click();
 }
 
-/** Puts an engine in place of Stockfish that knows only this written game. In any other position it thinks for ever. */
-export async function replaceEngine(page: Page, game: string): Promise<void> {
+/** What the evaluation bar gets from the engine, by the number of moves played: "cp 150" or "mate -3", seen from White. */
+export type Scores = Record<number, string>;
+
+/**
+ * Puts an engine in place of Stockfish. As the bot it knows only this written game, and thinks for ever in any other
+ * position. For the evaluation bar it always has an answer: every position is equal, unless `scores` says otherwise.
+ */
+export async function replaceEngine(page: Page, game: string, scores: Scores = {}): Promise<void> {
   const known = choices(game).map(({ from, to, promotion = '' }) => from + to + promotion);
   const engine = `
     const known = ${JSON.stringify(known)};
+    const scores = ${JSON.stringify(scores)};
     let played = [];
+    let candidates = 1;
     onmessage = ({ data }) => {
       const [command, ...words] = data.split(' ').filter(Boolean);
       if (command === 'uci') postMessage('uciok');
       if (command === 'isready') postMessage('readyok');
       if (command === 'position') played = words.slice(2);
       if (command === 'stop') postMessage('bestmove 0000');
-      const next = known[played.length];
-      if (command === 'go' && next && known.slice(0, played.length).join() === played.join()) {
-        postMessage('info depth 1 multipv 1 score cp 0 nodes 1 pv ' + next);
-        postMessage('bestmove ' + next);
+      if (words[1] === 'MultiPV') candidates = Number(words[3]);
+      if (command !== 'go') return;
+      const answer = (score, move) => {
+        postMessage('info depth 1 multipv 1 score ' + score + ' nodes 1 pv ' + move);
+        postMessage('bestmove ' + move);
+      };
+      // The bar wants to know about the best move only, a bot about many.
+      if (candidates === 1) {
+        const [unit, value] = (scores[played.length] ?? 'cp 0').split(' ');
+        return answer(unit + ' ' + (played.length % 2 ? -value : value), 'e2e4');
       }
+      const next = known[played.length];
+      if (next && known.slice(0, played.length).join() === played.join()) answer('cp 0', next);
     };`;
   // For all tabs, so a test can close one and go on in another.
   await page
@@ -49,9 +65,9 @@ export async function replaceEngine(page: Page, game: string): Promise<void> {
 export async function openGame(
   page: Page,
   game = '',
-  { next = '', ...setup }: Omit<Setup, 'level'> & { next?: string } = {},
+  { next = '', scores, ...setup }: Omit<Setup, 'level'> & { next?: string; scores?: Scores } = {},
 ) {
-  await replaceEngine(page, `${game} ${next}`);
+  await replaceEngine(page, `${game} ${next}`, scores);
   // Pieces jump instead of gliding while the game is set up, which saves time. The test itself sees them glide.
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');

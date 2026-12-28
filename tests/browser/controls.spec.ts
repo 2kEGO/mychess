@@ -272,7 +272,7 @@ for (const [name, width, height] of [
     });
 
     test('all buttons fit when the bot cannot move', async ({ page, quiet }) => {
-      quiet.allow(/The bot could not move/);
+      quiet.allow(/could not (move|be evaluated)/);
       quiet.allow(/Failed to load/);
       await page.route('**/engine/*.js', (route) => route.abort());
       await page.goto('/');

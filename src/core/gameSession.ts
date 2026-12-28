@@ -1,6 +1,6 @@
 import { ChessRules } from './chessRules.ts';
 import { Listeners } from './listeners.ts';
-import type { GameRecord, GameSetup, Move, MoveChoice, Position } from './types.ts';
+import type { GameRecord, GameSetup, Move, MoveChoice, Position, Score } from './types.ts';
 import { canUndo, yourLastMove } from './undoPolicy.ts';
 
 /** Who has to act now. "stuck" means that the bot could not answer and has to be asked again. */
@@ -101,6 +101,14 @@ export class GameSession {
     if (this.#state?.status === 'stuck') this.#continue(this.#state);
   };
 
+  /** Keeps what Stockfish thinks of the position on the board, together with the move that led to it. */
+  keepEvaluation = (evaluation: Score): void => {
+    const game = this.#state;
+    const last = game?.moves.at(-1);
+    if (!game || !last) return;
+    this.#show({ ...game, moves: [...game.moves.slice(0, -1), { ...last, evaluation }] });
+  };
+
   /** Stops the bot for good, because the game goes on somewhere else. */
   stop = (): void => this.#question.abort();
 
@@ -129,8 +137,10 @@ export class GameSession {
       if (signal.aborted) return;
       console.error('The bot could not move:', problem);
     }
-    if (move) this.#continue(withMove(game, move));
-    else this.#show({ ...game, status: 'stuck' });
+    // The position may have got its evaluation in the meantime.
+    const now = this.#state ?? game;
+    if (move) this.#continue(withMove(now, move));
+    else this.#show({ ...now, status: 'stuck' });
   }
 
   #show(state: GameState): void {

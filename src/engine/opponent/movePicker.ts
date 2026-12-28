@@ -1,5 +1,6 @@
-import type { Score, ScoredMove } from '../stockfishClient.ts';
-import { winChance } from '../winChance.ts';
+import { winChance } from '../../core/evaluation.ts';
+import type { Score } from '../../core/types.ts';
+import type { ScoredMove } from '../stockfishClient.ts';
 import type { Profile } from './profiles.ts';
 
 /** What a move is worth to the bot: its chance to win. Checkmate counts extra, and the sooner it comes the more. */

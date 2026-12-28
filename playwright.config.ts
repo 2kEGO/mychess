@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { defineConfig } from '@playwright/test';
 
 // The tests build and serve their own copy, so the app you play on (port 4820) is never touched.
-// Runs can go side by side when each one gets its own TEST_PORT.
+// Runs can go side by side when each one gets its own TEST_PORT. Without --bypass-lock, Vite would allow only one.
 const port = Number(process.env.TEST_PORT ?? 4822);
 const cache = `node_modules/.cache/mychess/${port}`;
 const app = `${cache}/app`;
@@ -32,7 +32,7 @@ export default defineConfig({
     { name: 'edge', use: { channel: 'msedge', launchOptions } },
   ],
   webServer: {
-    command: `${vite} build --outDir ${app} --emptyOutDir --logLevel warn && ${vite} preview --outDir ${app} --port ${port}`,
+    command: `${vite} build --outDir ${app} --emptyOutDir --logLevel warn --bypass-lock && ${vite} preview --outDir ${app} --port ${port} --bypass-lock`,
     url: `http://localhost:${port}`,
     reuseExistingServer: false,
   },

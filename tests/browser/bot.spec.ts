@@ -88,7 +88,7 @@ test('when the engine cannot start, the app says what to do, and the game goes o
   page,
   quiet,
 }) => {
-  quiet.allow(/The bot could not move/);
+  quiet.allow(/could not (move|be evaluated)/);
   quiet.allow(/Failed to load/);
   await page.route('**/engine/*.js', (route) => route.abort());
   await page.goto('/');

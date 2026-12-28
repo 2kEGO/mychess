@@ -1,13 +1,16 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { ChessRules } from '../../core/chessRules.ts';
+import { START_EVALUATION } from '../../core/evaluation.ts';
 import type { GameSession, GameState } from '../../core/gameSession.ts';
 import type { GameSetup, MoveChoice } from '../../core/types.ts';
 import { canUndo, yourLastMove } from '../../core/undoPolicy.ts';
+import type { EvaluationService } from '../../engine/evaluation/evaluationService.ts';
 import type { Autosave } from '../../storage/autosave.ts';
 import { NewGame } from '../new-game/NewGame.tsx';
 import { botName } from '../shared/words.ts';
 import { Board } from './Board.tsx';
 import { EndGameQuestion, type Question } from './EndGameQuestion.tsx';
+import { EvaluationBar } from './EvaluationBar.tsx';
 import { GameControls } from './GameControls.tsx';
 import { GamePanel } from './GamePanel.tsx';
 import { PlayerStrip } from './PlayerStrip.tsx';
@@ -41,11 +44,13 @@ function spoken({ you, level, turn, fen, moves, takenBack, check, ending }: Game
 interface PlayScreenProps {
   session: GameSession;
   autosave: Autosave;
+  evaluation: EvaluationService;
 }
 
-export function PlayScreen({ session, autosave }: PlayScreenProps) {
+export function PlayScreen({ session, autosave, evaluation }: PlayScreenProps) {
   const game = useSyncExternalStore(session.subscribe, session.getState);
   const isSaved = useSyncExternalStore(autosave.subscribe, autosave.works);
+  const latestEvaluation = useSyncExternalStore(evaluation.subscribe, evaluation.getState);
   const [setup, setSetup] = useState<GameSetup>({ you: 'w', level: 'medium' });
   const [panel, setPanel] = useState<Panel>(game ? 'buttons' : 'new game');
   const screen = useRef<HTMLDivElement>(null);
@@ -140,6 +145,11 @@ export function PlayScreen({ session, autosave }: PlayScreenProps) {
           )}
         </PlayerStrip>
         <div className="slab">
+          <EvaluationBar
+            evaluation={choosing ? START_EVALUATION : latestEvaluation}
+            ending={shown.ending}
+            bottom={you}
+          />
           <div className="ranks" aria-hidden="true">
             {(you === 'w' ? RANKS : RANKS.toReversed()).map((rank) => (
               <span key={rank}>{rank}</span>

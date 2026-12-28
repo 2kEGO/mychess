@@ -1,3 +1,5 @@
+import type { Score } from '../core/types.ts';
+
 /** A running copy of the engine program. It takes commands and answers in lines of text. */
 export interface EngineProgram {
   send(command: string): void;
@@ -7,12 +9,10 @@ export interface EngineProgram {
 /** Starts the engine program, and passes on every line it says and any problem that stops it. */
 export type StartEngine = (onLine: (line: string) => void, onProblem: (problem: Error) => void) => EngineProgram;
 
-/** Seen from the side to move: hundredths of a pawn, or in how many moves it gives (or gets, below zero) checkmate. */
-export type Score = { cp: number } | { mate: number };
-
 export interface ScoredMove {
   /** Written the way engines do: "e2e4", or "e7e8q" for a promotion. */
   move: string;
+  /** Seen from the side to move. */
   score: Score;
 }
 
@@ -129,7 +129,8 @@ class Conversation {
   }
 }
 
-const SCORE = /^info depth \d+ .*\bmultipv (\d+) score (cp|mate) (-?\d+) .*\bpv (\S+)/;
+/** When time runs out in the middle of a depth, "lowerbound" or "upperbound" follows its score. Such a line is left out. */
+const SCORE = /^info depth \d+ .*\bmultipv (\d+) score (cp|mate) (-?\d+) nodes .*\bpv (\S+)/;
 
 function readAnswer(said: readonly string[]): Answer {
   // The engine repeats its list at every depth, so the last score for each place in the list counts.
