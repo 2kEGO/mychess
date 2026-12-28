@@ -8,21 +8,21 @@ Double-click **Start Chess Academy.cmd**. It opens <http://localhost:4820> in yo
 
 ## Progress
 
-| #   | Milestone                                      | Status           |
-| --- | ---------------------------------------------- | ---------------- |
-| 0   | PC setup and engine check                      | Done             |
-| 1   | Foundation: the app opens, light and dark look | Done             |
-| 2   | Board and rules (P03)                          | Done             |
-| 3   | New Game (P01)                                 | Done             |
-| 4   | Stockfish connected (P02)                      | Done             |
-| 5   | Three levels (P02)                             | Ready to try out |
-| 6   | Controls, undo, resume (P04)                   |                  |
-| 7   | Evaluation bar (P08)                           |                  |
-| 8   | Game information (P05)                         |                  |
-| 9   | Result (P06)                                   |                  |
-| 10  | History, PGN, backup (P07)                     |                  |
-| 11  | Offline                                        |                  |
-| 12  | Polish                                         |                  |
+| #   | Milestone                                      | Status |
+| --- | ---------------------------------------------- | ------ |
+| 0   | PC setup and engine check                      | Done   |
+| 1   | Foundation: the app opens, light and dark look | Done   |
+| 2   | Board and rules (P03)                          | Done   |
+| 3   | New Game (P01)                                 | Done   |
+| 4   | Stockfish connected (P02)                      | Done   |
+| 5   | Three levels (P02)                             | Done   |
+| 6   | Controls, undo, resume (P04)                   |        |
+| 7   | Evaluation bar (P08)                           |        |
+| 8   | Game information (P05)                         |        |
+| 9   | Result (P06)                                   |        |
+| 10  | History, PGN, backup (P07)                     |        |
+| 11  | Offline                                        |        |
+| 12  | Polish                                         |        |
 
 The approved design is `design/play-mode-mockup.html`.
 
