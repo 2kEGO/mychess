@@ -24,7 +24,7 @@ Your game is saved after every move. When you refresh the page, close it or clos
 | 6   | Controls, undo, resume (P04)                   | Done             |
 | 7   | Evaluation bar (P08)                           | Done             |
 | 8   | Game information (P05)                         | Done             |
-| 9   | Result (P06)                                   |                  |
+| 9   | Result (P06)                                   | Ready to try out |
 | 10  | History, PGN, backup (P07)                     |                  |
 | 11  | Offline                                        |                  |
 | 12  | Polish                                         |                  |
@@ -79,7 +79,13 @@ The final number is stored with the move, for the later Review Mode. The bar has
 
 ## The move list
 
-The paper beside the board is a scoresheet: White's moves on the left, Black's on the right. The last move is yellow, as on the board, and an outlined box shows whose move comes next. In a long game the list always goes to the newest move, and you can scroll back. The result of the game stands above the moves.
+The paper beside the board is a scoresheet: White's moves on the left, Black's on the right. The last move is yellow, as on the board, and an outlined box shows whose move comes next. In a long game the list always goes to the newest move, and you can scroll back.
+
+## The result
+
+When a game ends, the paper shows the result above the moves: won, lost or draw, the score, the reason, your colour, the opponent, the number of moves and the day on which the game began. The points stand beside the names, and the king of the side that lost lies down. The board stays in view, so you can look at the final position.
+
+A game ends by checkmate or when you resign. It is a draw by itself in four cases: stalemate, too few pieces left to checkmate, the same position three times, and 50 moves without a capture or a pawn move.
 
 ## Taking back moves
 

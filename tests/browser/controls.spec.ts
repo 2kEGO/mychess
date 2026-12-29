@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test';
 import { Chess } from 'chess.js';
 import { expect, test } from './helpers/app.ts';
-import { background, drag, drawnPieces, expectPieces, openGame, square, startGame } from './helpers/board.ts';
+import { background, centre, drag, drawnPieces, expectPieces, openGame, square, startGame } from './helpers/board.ts';
 import { textContrast } from './helpers/contrast.ts';
 
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
@@ -277,8 +277,10 @@ for (const [name, width, height] of [
       await page.route('**/engine/*.js', (route) => route.abort());
       await page.goto('/');
       await startGame(page, { level: 'Easy' });
+      const before = await centre(page, 'e4');
       await drag(page, 'e2', 'e4');
       await expect(heading(page, 'The bot can’t move')).toBeVisible();
+      expect(await centre(page, 'e4')).toEqual(before);
       await expectFit(page, ['Try again', 'Undo move', 'Resign', 'Restart', 'New game']);
     });
   });

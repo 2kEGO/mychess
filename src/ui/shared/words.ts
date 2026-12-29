@@ -16,6 +16,22 @@ export function pieceName(code: PieceCode): string {
   return `${COLOUR[code.charAt(0) as Colour].toLowerCase()} ${PIECE[code.charAt(1)]}`;
 }
 
+const SCORES = {
+  w: { text: '1–0', w: '1', b: '0' },
+  b: { text: '0–1', w: '0', b: '1' },
+  draw: { text: '½–½', w: '½', b: '½' },
+} as const;
+
+/** The score of a finished game, White first, and the points of each side. */
+export function resultScore(winner: Colour | null) {
+  return SCORES[winner ?? 'draw'];
+}
+
+/** For example "3 Dec 2026". */
+export function dateText(time: number): string {
+  return new Date(time).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+}
+
 /** Says how a game ended for you. `halfMoves` counts the moves of both players. */
 export function endingText({ winner, reason }: Ending, you: Colour, halfMoves: number): { head: string; why: string } {
   const moves = Math.ceil(halfMoves / 2);

@@ -7,7 +7,7 @@ import { canUndo, yourLastMove } from '../../core/undoPolicy.ts';
 import type { EvaluationService } from '../../engine/evaluation/evaluationService.ts';
 import type { Autosave } from '../../storage/autosave.ts';
 import { NewGame } from '../new-game/NewGame.tsx';
-import { botName } from '../shared/words.ts';
+import { botName, resultScore } from '../shared/words.ts';
 import { Board } from './Board.tsx';
 import { EndGameQuestion, type Question } from './EndGameQuestion.tsx';
 import { EvaluationBar } from './EvaluationBar.tsx';
@@ -70,7 +70,8 @@ export function PlayScreen({ session, autosave, evaluation }: PlayScreenProps) {
   const choosing = panel === 'new game' || !game;
   const shown = choosing ? preview : game;
   const status = choosing ? null : shown.status;
-  const { you, level, moves, check } = shown;
+  const { you, level, moves, check, ending } = shown;
+  const score = ending && resultScore(ending.winner);
   const bot = you === 'w' ? 'b' : 'w';
   // There is only something to lose once you have made a move yourself.
   const running = game !== null && !game.ending && yourLastMove(game) >= 0;
@@ -132,7 +133,7 @@ export function PlayScreen({ session, autosave, evaluation }: PlayScreenProps) {
   return (
     <div className={choosing ? 'play choosing' : 'play'} ref={screen}>
       <div className="boardside">
-        <PlayerStrip colour={bot} name={botName(level)}>
+        <PlayerStrip colour={bot} name={botName(level)} points={score?.[bot]}>
           {status === 'bot' && (
             <span className="state wait">
               {check ? 'In check, thinking' : 'Thinking'}
@@ -145,11 +146,7 @@ export function PlayScreen({ session, autosave, evaluation }: PlayScreenProps) {
           )}
         </PlayerStrip>
         <div className="slab">
-          <EvaluationBar
-            evaluation={choosing ? START_EVALUATION : latestEvaluation}
-            ending={shown.ending}
-            bottom={you}
-          />
+          <EvaluationBar evaluation={choosing ? START_EVALUATION : latestEvaluation} ending={ending} bottom={you} />
           <div className="ranks" aria-hidden="true">
             {(you === 'w' ? RANKS : RANKS.toReversed()).map((rank) => (
               <span key={rank}>{rank}</span>
@@ -169,7 +166,7 @@ export function PlayScreen({ session, autosave, evaluation }: PlayScreenProps) {
             ))}
           </div>
         </div>
-        <PlayerStrip colour={you} name="You">
+        <PlayerStrip colour={you} name="You" points={score?.[you]}>
           {status === 'you' && (
             <span className={check ? 'state alert' : 'state go'}>{check ? 'You’re in check' : 'Your move'}</span>
           )}

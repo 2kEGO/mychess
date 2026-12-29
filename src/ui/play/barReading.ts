@@ -1,6 +1,6 @@
 import { winChance } from '../../core/evaluation.ts';
 import type { Colour, Ending, Score } from '../../core/types.ts';
-import { COLOUR } from '../shared/words.ts';
+import { COLOUR, resultScore } from '../shared/words.ts';
 
 export interface BarReading {
   /** White's part of the bar, in percent. */
@@ -16,14 +16,14 @@ export interface BarReading {
 const LEAST = 5;
 
 const RESULT = {
-  w: { white: 100, end: 'w', label: '1–0', spoken: 'White won' },
-  b: { white: 0, end: 'b', label: '0–1', spoken: 'Black won' },
-  draw: { white: 50, end: 'w', label: '½–½', spoken: 'Draw' },
+  w: { white: 100, end: 'w', spoken: 'White won' },
+  b: { white: 0, end: 'b', spoken: 'Black won' },
+  draw: { white: 50, end: 'w', spoken: 'Draw' },
 } as const;
 
 /** What the evaluation bar shows. The evaluation is seen from White, and so is the number: minus means Black is better. */
 export function barReading(evaluation: Score | null, ending: Ending | null): BarReading {
-  if (ending) return RESULT[ending.winner ?? 'draw'];
+  if (ending) return { ...RESULT[ending.winner ?? 'draw'], label: resultScore(ending.winner).text };
   if (!evaluation) return { white: 50, end: 'w', label: '–', spoken: 'No evaluation' };
 
   const isMate = 'mate' in evaluation;

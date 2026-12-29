@@ -48,6 +48,9 @@ export function Board({ position, moves, bottom, movable, onMove }: BoardProps) 
   const pieces = piecesAfter(moves);
   const pieceOn = new Map(pieces.map(({ square, code }) => [square, code]));
   const lastMove = moves.at(-1);
+  const winner = position.ending?.winner;
+  /** The king of the side that lost lies down, as at a real board. */
+  const fallen = winner && `${winner === 'w' ? 'b' : 'w'}K`;
   const targets = new Map(
     position.legalMoves.filter((move) => move.from === selected).map((move) => [move.to, move.capture]),
   );
@@ -160,6 +163,7 @@ export function Board({ position, moves, bottom, movable, onMove }: BoardProps) 
               className="pc"
               data-piece={code}
               data-at={square}
+              data-fallen={code === fallen || undefined}
               style={{ transform: `translate(${column * 100}%, ${row * 100}%)` }}
             >
               <PieceImage code={code} />

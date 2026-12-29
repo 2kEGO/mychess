@@ -146,6 +146,7 @@ for (const [name, width, height, least] of [
 
     await goOn(page, 98);
     await expect(page.getByRole('heading', { name: 'Draw' })).toBeVisible();
+    await expect(page.locator('.result')).toBeInViewport({ ratio: 1 });
     await expect.poll(async () => (await seen(page)).numbers.at(-1)).toBe(50);
     const after = await seen(page);
     expect(after.cut).toBe(0);

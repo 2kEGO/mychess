@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
-import type { GameState } from '../../core/gameSession.ts';
-import { endingText } from '../shared/words.ts';
+import type { GameState, Status } from '../../core/gameSession.ts';
+import { GameResult } from './GameResult.tsx';
 import { MoveList } from './MoveList.tsx';
 
 interface GamePanelProps {
@@ -13,12 +13,19 @@ interface GamePanelProps {
 
 /** The paper beside the board during a game: the moves, and above them what you have to know. The buttons are under it. */
 export function GamePanel({ game, isSaved, children }: GamePanelProps) {
-  const message = messageAbout(game, isSaved);
+  const { ending, you, level, startedAt, moves } = game;
+  const message = messageAbout(game.status, isSaved);
   return (
     <div className="side">
       <section className="sheet">
         {/* Always there, because screen readers only notice a change inside something they know already. */}
-        <div aria-live="polite">{message && <div className="notice">{message}</div>}</div>
+        <div aria-live="polite">
+          {ending ? (
+            <GameResult ending={ending} you={you} level={level} startedAt={startedAt} halfMoves={moves.length} />
+          ) : (
+            message && <div className="notice">{message}</div>
+          )}
+        </div>
         <MoveList {...game} />
       </section>
       {children}
@@ -26,16 +33,8 @@ export function GamePanel({ game, isSaved, children }: GamePanelProps) {
   );
 }
 
-function messageAbout({ status, ending, you, moves }: GameState, isSaved: boolean): ReactNode {
-  if (ending) {
-    const { head, why } = endingText(ending, you, moves.length);
-    return (
-      <>
-        <h1>{head}</h1>
-        <p>{why}</p>
-      </>
-    );
-  }
+/** What you have to know during a game, if anything. */
+function messageAbout(status: Status, isSaved: boolean): ReactNode {
   const unsaved = !isSaved && <p>This browser can’t save your game. Refreshing or closing the page ends it.</p>;
   if (status !== 'stuck') return unsaved;
   return (
