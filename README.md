@@ -13,21 +13,21 @@ Your game is saved after every move. When you refresh the page, close it or clos
 
 ## Progress
 
-| #   | Milestone                                      | Status |
-| --- | ---------------------------------------------- | ------ |
-| 0   | PC setup and engine check                      | Done   |
-| 1   | Foundation: the app opens, light and dark look | Done   |
-| 2   | Board and rules (P03)                          | Done   |
-| 3   | New Game (P01)                                 | Done   |
-| 4   | Stockfish connected (P02)                      | Done   |
-| 5   | Three levels (P02)                             | Done   |
-| 6   | Controls, undo, resume (P04)                   | Done   |
-| 7   | Evaluation bar (P08)                           | Done   |
-| 8   | Game information (P05)                         |        |
-| 9   | Result (P06)                                   |        |
-| 10  | History, PGN, backup (P07)                     |        |
-| 11  | Offline                                        |        |
-| 12  | Polish                                         |        |
+| #   | Milestone                                      | Status           |
+| --- | ---------------------------------------------- | ---------------- |
+| 0   | PC setup and engine check                      | Done             |
+| 1   | Foundation: the app opens, light and dark look | Done             |
+| 2   | Board and rules (P03)                          | Done             |
+| 3   | New Game (P01)                                 | Done             |
+| 4   | Stockfish connected (P02)                      | Done             |
+| 5   | Three levels (P02)                             | Done             |
+| 6   | Controls, undo, resume (P04)                   | Done             |
+| 7   | Evaluation bar (P08)                           | Done             |
+| 8   | Game information (P05)                         | Ready to try out |
+| 9   | Result (P06)                                   |                  |
+| 10  | History, PGN, backup (P07)                     |                  |
+| 11  | Offline                                        |                  |
+| 12  | Polish                                         |                  |
 
 The approved design is `design/play-mode-mockup.html`.
 
@@ -76,6 +76,10 @@ The bar beside the board shows who is better, according to Stockfish at full str
 The bar is always there, but Stockfish does not think all the time. It has a first number after a tenth of a second. The final one comes after one second when it is your turn, and after 0.4 seconds when the bot is about to answer. Then the engine rests until the next move. These times are in `src/engine/evaluation/evaluationService.ts`.
 
 The final number is stored with the move, for the later Review Mode. The bar has a Stockfish of its own, so the bot and the bar never wait for each other. That takes about 150 MB of memory.
+
+## The move list
+
+The paper beside the board is a scoresheet: White's moves on the left, Black's on the right. The last move is yellow, as on the board, and an outlined box shows whose move comes next. In a long game the list always goes to the newest move, and you can scroll back. The result of the game stands above the moves.
 
 ## Taking back moves
 

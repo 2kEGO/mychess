@@ -9,6 +9,8 @@
   --ink-2: #3b5259; /* secondary text */
   --on-ink: #fbfcfa; /* text on main actions */
   --edge: rgb(20 40 46 / 14%); /* thin outline around the paper */
+  --rule: #cdd8d6; /* lines printed on the paper */
+  --print: #546c73; /* words and numbers printed on the paper */
   --copy: #efe0a0; /* yellow carbon copy under the paper */
   --line: #9fb1b0; /* outline of buttons and labels */
   --field: #768b8a; /* outline of choices */
@@ -24,6 +26,7 @@
   --square-dark: #5f868d;
   --last-light: #f6e17c; /* yellow: the last move. Nothing else on the board is yellow */
   --last-dark: #dfc147;
+  --on-last: #14282e; /* the last move in the list, on the same yellow */
   --check: radial-gradient(circle, #e2452b 0 38%, #c9371f 62%, #a92c17 100%);
   --bar-white: #f7f9f6; /* evaluation bar: White's part, and the number on Black's part */
   --bar-black: #0a1215; /* the other way around */
@@ -47,6 +50,8 @@
   --ink-2: #b9c9c9;
   --on-ink: #14282e;
   --edge: rgb(0 0 0 / 50%);
+  --rule: #3a5259;
+  --print: #a3b8ba;
   --copy: #6b6338;
   --line: #587178;
   --field: #7d969c;

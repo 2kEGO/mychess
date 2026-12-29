@@ -1,12 +1,7 @@
 import type { ReactNode } from 'react';
 import type { GameState } from '../../core/gameSession.ts';
 import { endingText } from '../shared/words.ts';
-
-/** What the app cannot do yet, and the milestone that brings it. A line goes away when its milestone is done. */
-const STILL_TO_COME = [
-  ['Move list', 8],
-  ['Saved games', 10],
-] as const;
+import { MoveList } from './MoveList.tsx';
 
 interface GamePanelProps {
   game: GameState;
@@ -16,20 +11,22 @@ interface GamePanelProps {
   children: ReactNode;
 }
 
-/** The paper beside the board during a game, with the buttons under it. */
+/** The paper beside the board during a game: the moves, and above them what you have to know. The buttons are under it. */
 export function GamePanel({ game, isSaved, children }: GamePanelProps) {
+  const message = messageAbout(game, isSaved);
   return (
     <div className="side">
-      <section className="notice sheet" aria-live="polite">
-        <Notice {...game} />
-        {!isSaved && !game.ending && <p>This browser can’t save your game. Refreshing or closing the page ends it.</p>}
+      <section className="sheet">
+        {/* Always there, because screen readers only notice a change inside something they know already. */}
+        <div aria-live="polite">{message && <div className="notice">{message}</div>}</div>
+        <MoveList {...game} />
       </section>
       {children}
     </div>
   );
 }
 
-function Notice({ status, ending, you, moves }: GameState) {
+function messageAbout({ status, ending, you, moves }: GameState, isSaved: boolean): ReactNode {
   if (ending) {
     const { head, why } = endingText(ending, you, moves.length);
     return (
@@ -39,25 +36,13 @@ function Notice({ status, ending, you, moves }: GameState) {
       </>
     );
   }
-  if (status === 'stuck') {
-    return (
-      <>
-        <h1>The bot can’t move</h1>
-        <p>Check that the Start Chess Academy window is still open, then try again.</p>
-      </>
-    );
-  }
+  const unsaved = !isSaved && <p>This browser can’t save your game. Refreshing or closing the page ends it.</p>;
+  if (status !== 'stuck') return unsaved;
   return (
     <>
-      <h1>Still to come</h1>
-      <dl>
-        {STILL_TO_COME.map(([what, milestone]) => (
-          <div key={what}>
-            <dt>{what}</dt>
-            <dd>Milestone {milestone}</dd>
-          </div>
-        ))}
-      </dl>
+      <h1>The bot can’t move</h1>
+      <p>Check that the Start Chess Academy window is still open, then try again.</p>
+      {unsaved}
     </>
   );
 }
