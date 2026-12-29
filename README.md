@@ -23,7 +23,7 @@ Your game is saved after every move. When you refresh the page, close it or clos
 | 5   | Three levels (P02)                             | Done             |
 | 6   | Controls, undo, resume (P04)                   | Done             |
 | 7   | Evaluation bar (P08)                           | Done             |
-| 8   | Game information (P05)                         | Ready to try out |
+| 8   | Game information (P05)                         | Done             |
 | 9   | Result (P06)                                   |                  |
 | 10  | History, PGN, backup (P07)                     |                  |
 | 11  | Offline                                        |                  |
