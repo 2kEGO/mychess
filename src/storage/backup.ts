@@ -1,5 +1,5 @@
 import { playAll } from '../core/chessRules.ts';
-import type { Colour, FinishedGame, Level, Score, TimedMove } from '../core/types.ts';
+import type { Colour, FinishedGame, Level, Move, TimedMove } from '../core/types.ts';
 import type { Stored } from './storedGame.ts';
 
 type Game = Stored<FinishedGame>;
@@ -66,7 +66,11 @@ function replayed(moves: readonly TimedMove[], from?: string) {
   return { moves: played.map((move, i) => ({ ...move, ...extras(moves[i] as TimedMove) })), ending };
 }
 
-function extras({ at, evaluation }: TimedMove): { at: number; evaluation?: Score } {
+/** What `extras` reads. When a move gets another field, `Extras` is an error until that field is read there too. */
+type Read<Field extends 'at' | 'evaluation'> = Pick<TimedMove, Field>;
+type Extras = Read<Exclude<keyof TimedMove, keyof Move>>;
+
+function extras({ at, evaluation }: TimedMove): Extras {
   if (!evaluation) return { at: time(at) };
   const score = 'cp' in evaluation ? { cp: number(evaluation.cp) } : { mate: number(evaluation.mate) };
   return { at: time(at), evaluation: score };

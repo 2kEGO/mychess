@@ -204,14 +204,15 @@ One section for each feature, and three flows at the end. Find your section by i
 
 ## Flow: add a field to a game (thêm một trường vào ván cờ)
 
-1. `src/core/types.ts`: `GameRecord`, or `TimedMove` for a field of a move.
-2. `src/core/gameSession.ts`: `recordOf`, or the field is never stored, and `start` for its first value. A move gets its fields in `withMove`.
-3. `src/storage/storedGame.ts`: old games do not have the field. Either it may be missing, or the format gets a new version and a function that converts the old one. The type `StoredVersion1` is made from `GameRecord`, so leave the new field out there, or the type check believes that old games have it.
-4. `src/storage/gameRepository.ts`, for a new version: `loadCurrent`, `save`, and the upgrade of the database. That upgrade now creates the history and converts from version 1 every time it runs, so first limit both to databases from before version 2.
-5. `src/storage/backup.ts`: `rewritten`, or `extras` for a move. Backup files with the old version must stay readable.
-6. Test data: `tests/core/records.ts`, `tests/browser/helpers/stored.ts`, `tests/core/gameControls.test.ts`, `tests/engine/stockfishOpponent.test.ts`, and the list of fields in `tests/storage/autosave.test.ts`.
-7. Tests to extend: `tests/storage/storedGame.test.ts`, `tests/storage/backup.test.ts`, `tests/browser/history.spec.ts` (group "games from before there was a history").
-8. `npm run check` finds places where a required field is missing. It does not find a forgotten optional field, old data or a forgotten version.
+1. **A field of a move** goes into `TimedMove` in `src/core/types.ts`. Make it optional, like `evaluation`, because old moves do not have it. Set it in `src/core/gameSession.ts`, and check it in `extras` in `src/storage/backup.ts`. This needs no new version.
+2. **A field of the game** goes into `GameRecord` in `src/core/types.ts`. It is never optional: a missing value is null. In `src/core/gameSession.ts`, `start` gives it its first value and `recordOf` passes it on.
+3. **Version 3 of the stored format is needed** for every new field of `GameRecord`, for a field of a move that is not optional, and when a stored field changes its form or meaning. Go on with steps 4 to 6 then.
+4. `src/storage/storedGame.ts`: a new list of fields, `Stored` with version 3, a type for version 2, and a function that converts version 2. Never add a field to the list of version 2.
+5. `src/storage/gameRepository.ts`: `loadCurrent`, `save`, a higher number for the database, and an upgrade that converts the current game and the whole history. That upgrade now creates the history and converts from version 1 every time it runs, so first limit both to databases from before version 2.
+6. `src/storage/backup.ts`: `rewritten` checks the new field. It must go on reading files with version 2: convert these first, do not just replace the number.
+7. Test data: `tests/core/records.ts`, `tests/browser/helpers/stored.ts`, `tests/browser/files.spec.ts`, `tests/engine/stockfishOpponent.test.ts`, and the lists of fields in `tests/storage/autosave.test.ts` and `tests/core/gameControls.test.ts`.
+8. Tests to extend: `tests/storage/storedGame.test.ts`, `tests/storage/backup.test.ts`, `tests/browser/history.spec.ts` (group "games from before there was a history").
+9. `npm run check` reports every place of steps 1, 2, 4 and 6 that is forgotten, and `loadCurrent` and `save`. **It does not report** the number and the upgrade of the database, stored moves that lack a required field, old backup files that are refused, and optional fields of `TakenBack` and `BotProfile`: make those required.
 
 ## Flow: add a screen (thêm một màn hình mới)
 

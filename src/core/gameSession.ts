@@ -11,8 +11,11 @@ export interface GameState extends GameRecord, Position {
   status: Status;
 }
 
-/** The part of a game that is stored. */
-export function recordOf(game: GameRecord): GameRecord {
+/**
+ * The part of a game that is stored. `Required` means that no field may be optional, because nobody would notice when
+ * one is forgotten here. A field without a value is null.
+ */
+export function recordOf(game: GameRecord): Required<GameRecord> {
   const { id, you, level, profile, startedAt, endedAt, moves, takenBack, ending } = game;
   return { id, you, level, profile, startedAt, endedAt, moves, takenBack, ending };
 }

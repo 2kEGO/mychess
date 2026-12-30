@@ -1,10 +1,17 @@
 import type { BotProfile, FinishedGame, GameRecord, Level } from '../core/types.ts';
 
+/**
+ * The fields that a game has in each version of the format. Never add one to a version that has been used: the games that
+ * are stored already do not have it. A new field needs a new version, with a list of its own.
+ */
+type FieldsOfVersion1 = 'id' | 'you' | 'level' | 'startedAt' | 'moves' | 'takenBack' | 'ending';
+type FieldsOfVersion2 = FieldsOfVersion1 | 'profile' | 'endedAt';
+
 /** How a game is stored. The version belongs to this format: when it changes, the app can still read the old one. */
-export type Stored<Game extends GameRecord = GameRecord> = Game & { version: 2 };
+export type Stored<Game extends GameRecord = GameRecord> = Pick<Game, FieldsOfVersion2> & { version: 2 };
 
 /** As it was before there was a history: nothing about how the bot played, or about when the game ended. */
-export type StoredVersion1 = Omit<GameRecord, 'profile' | 'endedAt'> & { version: 1 };
+export type StoredVersion1 = Pick<GameRecord, FieldsOfVersion1> & { version: 1 };
 
 /** How the levels played at that time. Never change these: they say what happened, not what the levels are now. */
 const PROFILES_OF_VERSION_1: Record<Level, BotProfile> = {
