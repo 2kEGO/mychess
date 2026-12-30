@@ -25,7 +25,7 @@ Your game is saved after every move. When you refresh the page, close it or clos
 | 7   | Evaluation bar (P08)                           | Done             |
 | 8   | Game information (P05)                         | Done             |
 | 9   | Result (P06)                                   | Done             |
-| 10  | History, PGN, backup (P07)                     | Ready to try out |
+| 10  | History, PGN, backup (P07)                     | Done             |
 | 11  | Offline                                        |                  |
 | 12  | Polish                                         |                  |
 
