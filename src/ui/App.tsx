@@ -1,8 +1,28 @@
-import type { ReactNode } from 'react';
+import { type ReactNode, useEffect, useRef } from 'react';
+import { HISTORY, PLAY, pageAt } from './address.ts';
+import { Icon } from './shared/Icon.tsx';
 import { LookOption } from './shared/LookOption.tsx';
 
+interface AppProps {
+  /** Which screen is shown. Left out when you cannot go anywhere: then there is no menu. */
+  address?: string;
+  children: ReactNode;
+}
+
 /** The frame around every screen. */
-export function App({ children }: { children: ReactNode }) {
+export function App({ address, children }: AppProps) {
+  const stage = useRef<HTMLElement>(null);
+  const lastAddress = useRef(address);
+  const isPlay = address !== undefined && pageAt(address).name === 'play';
+
+  useEffect(() => {
+    if (lastAddress.current === address) return;
+    lastAddress.current = address;
+    // As on any new page, the keyboard goes on in the new screen, unless that has chosen a better place already.
+    const focused = document.activeElement;
+    if (!stage.current?.contains(focused) || !focused?.checkVisibility()) stage.current?.focus();
+  }, [address]);
+
   return (
     <div className="app">
       <header className="rail">
@@ -18,9 +38,23 @@ export function App({ children }: { children: ReactNode }) {
             <br /> Academy
           </span>
         </div>
+        {address !== undefined && (
+          <nav className="menu" aria-label="Main">
+            <a href={PLAY} aria-current={isPlay ? 'page' : undefined}>
+              <Icon name="board" />
+              Play
+            </a>
+            <a href={HISTORY} aria-current={isPlay ? undefined : 'page'}>
+              <Icon name="history" />
+              History
+            </a>
+          </nav>
+        )}
         <LookOption />
       </header>
-      <main className="stage">{children}</main>
+      <main className="stage" ref={stage} tabIndex={-1}>
+        {children}
+      </main>
     </div>
   );
 }

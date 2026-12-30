@@ -24,12 +24,13 @@ interface BoardProps {
   /** The side at the bottom of the board. */
   bottom: Colour;
   /** The side whose pieces can be picked up now. */
-  movable: Colour | null;
-  onMove: (choice: MoveChoice) => void;
+  movable?: Colour | null;
+  /** Left out when the board is only there to look at. */
+  onMove?: (choice: MoveChoice) => void;
 }
 
 /** The squares and the pieces. Pieces move by dragging, by clicking or tapping, and with the keyboard. */
-export function Board({ position, moves, bottom, movable, onMove }: BoardProps) {
+export function Board({ position, moves, bottom, movable = null, onMove }: BoardProps) {
   const [selected, setSelected] = useState<Square | null>(null);
   const [promoting, setPromoting] = useState<{ from: Square; to: Square } | null>(null);
   /** The one square the Tab key stops at. The arrow keys move it. */
@@ -61,7 +62,7 @@ export function Board({ position, moves, bottom, movable, onMove }: BoardProps) 
     const legal = position.legalMoves.filter((move) => move.from === from && move.to === to);
     if (legal.length > 1) setPromoting({ from, to });
     if (legal.length !== 1) return false;
-    onMove({ from, to });
+    onMove?.({ from, to });
     return true;
   }
 
@@ -88,7 +89,7 @@ export function Board({ position, moves, bottom, movable, onMove }: BoardProps) 
   }
 
   function closePicker(promotion?: Promotion): void {
-    if (promoting && promotion) onMove({ ...promoting, promotion });
+    if (promoting && promotion) onMove?.({ ...promoting, promotion });
     setPromoting(null);
     setSelected(null);
     focusSquare(cursor);
@@ -149,6 +150,7 @@ export function Board({ position, moves, bottom, movable, onMove }: BoardProps) 
               tabIndex={square === cursor ? 0 : -1}
               aria-label={describe(square)}
               aria-pressed={square === selected}
+              disabled={!onMove}
               onFocus={() => setCursor(square)}
               // The mouse and fingers are followed by useDragging. A click without them comes from the keyboard.
               onClick={(event) => event.detail === 0 && press(square) && tap()}

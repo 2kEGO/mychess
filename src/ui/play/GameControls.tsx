@@ -1,6 +1,7 @@
 import type { ComponentProps } from 'react';
 import type { GameState } from '../../core/gameSession.ts';
 import { canUndo, yourLastMove } from '../../core/undoPolicy.ts';
+import { replayAddress } from '../address.ts';
 import { Icon } from '../shared/Icon.tsx';
 
 interface ControlProps extends ComponentProps<'button'> {
@@ -19,6 +20,8 @@ function Control({ icon, className = '', children, ...button }: ControlProps) {
 
 interface GameControlsProps {
   game: GameState;
+  /** False when the browser could not store the game. Then it is not in the history. */
+  isSaved: boolean;
   onUndo: () => void;
   onResign: () => void;
   onRestart: () => void;
@@ -28,21 +31,29 @@ interface GameControlsProps {
 }
 
 /** The buttons under the paper, during a game and after it. */
-export function GameControls({ game, onUndo, onResign, onRestart, onNewGame, onRetry }: GameControlsProps) {
+export function GameControls({ game, isSaved, onUndo, onResign, onRestart, onNewGame, onRetry }: GameControlsProps) {
   const undo = canUndo(game);
   if (game.ending) {
+    // They share one row.
+    const size = undo && isSaved ? 'third' : undo || isSaved ? 'half' : '';
     return (
       <div className="controls">
         <Control icon="plus" className="main" onClick={onNewGame}>
           New game
         </Control>
-        <Control icon="restart" className={undo ? 'half' : ''} onClick={onRestart}>
+        <Control icon="restart" className={size} onClick={onRestart}>
           Restart
         </Control>
         {undo && (
-          <Control icon="undo" className="half" onClick={onUndo}>
+          <Control icon="undo" className={size} onClick={onUndo}>
             Undo move
           </Control>
+        )}
+        {isSaved && (
+          <a className={`btn ${size}`} href={replayAddress(game.id)}>
+            <Icon name="replay" />
+            Replay
+          </a>
         )}
       </div>
     );

@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { ChessRules, readMove } from '../../src/core/chessRules.ts';
+import { ChessRules, playAll, readMove } from '../../src/core/chessRules.ts';
 import type { MoveChoice } from '../../src/core/types.ts';
 import { choices, GAMES } from './games.ts';
 
@@ -150,6 +150,27 @@ describe('a move from a scoresheet', () => {
   ])('%s is read as the move on the board', (san, game, move) => {
     const { fen } = rulesAfter(game).position();
     expect(readMove(fen, san)).toEqual(move);
+  });
+});
+
+describe('a whole game at once', () => {
+  test('is written down the same way as move by move', () => {
+    const rules = new ChessRules();
+    const moves = choices(GAMES.whiteMates).map((choice) => rules.play(choice));
+    expect(playAll(choices(GAMES.whiteMates))).toEqual({ moves, ending: { winner: 'w', reason: 'checkmate' } });
+    expect(playAll(choices('e4 e5')).ending).toBeNull();
+  });
+
+  test('can begin in any position', () => {
+    const { fen } = rulesAfter('e4 e5 Bc4 Nc6 Qh5 Nf6').position();
+    const { moves, ending } = playAll([{ from: 'h5', to: 'f7' }], fen);
+    expect(moves.map(({ san }) => san)).toEqual(['Qxf7#']);
+    expect(ending?.reason).toBe('checkmate');
+  });
+
+  test('is an error when a move is not legal, or when the position is none', () => {
+    expect(() => playAll([{ from: 'e2', to: 'e5' }])).toThrow();
+    expect(() => playAll([], 'nowhere')).toThrow();
   });
 });
 

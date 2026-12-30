@@ -1,11 +1,17 @@
 import { readMove } from '../../src/core/chessRules.ts';
 import { GameSession, type GameState, type Opponent } from '../../src/core/gameSession.ts';
-import type { MoveChoice, Square } from '../../src/core/types.ts';
+import type { BotProfile, Level, MoveChoice, Square } from '../../src/core/types.ts';
 
 /** A bot that answers only when the test says so. */
 export class TestBot implements Opponent {
   asked: { game: GameState; signal: AbortSignal }[] = [];
+  /** A test may change this, as a new version of the app would. */
+  depth = { easy: 1, medium: 2, hard: 3 };
   #answers: PromiseWithResolvers<MoveChoice>[] = [];
+
+  profile(level: Level): BotProfile {
+    return { depth: this.depth[level], candidates: 5, spread: 2, slip: 0, openings: false, replyAfter: 0 };
+  }
 
   chooseMove(game: GameState, signal: AbortSignal): Promise<MoveChoice> {
     const answer = Promise.withResolvers<MoveChoice>();

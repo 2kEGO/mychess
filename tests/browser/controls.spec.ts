@@ -241,7 +241,7 @@ for (const look of ['Light', 'Dark']) {
 
 /** Checks that the board, the paper and these buttons are on the screen as a whole, and that no text is cut off. */
 async function expectFit(page: Page, buttons: string[]): Promise<void> {
-  for (const part of [board(page), page.locator('.sheet'), ...buttons.map((name) => button(page, name))])
+  for (const part of [board(page), page.locator('.side .sheet'), ...buttons.map((name) => button(page, name))])
     await expect(part).toBeInViewport({ ratio: 1 });
   const cut = await page.evaluate(() =>
     [...document.querySelectorAll('.stage, .sheet, .notice, .btn')]

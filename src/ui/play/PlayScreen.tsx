@@ -6,18 +6,16 @@ import type { GameSetup, MoveChoice } from '../../core/types.ts';
 import { canUndo, yourLastMove } from '../../core/undoPolicy.ts';
 import type { EvaluationService } from '../../engine/evaluation/evaluationService.ts';
 import type { Autosave } from '../../storage/autosave.ts';
+import { Board } from '../game/Board.tsx';
+import { BoardSide } from '../game/BoardSide.tsx';
 import { NewGame } from '../new-game/NewGame.tsx';
-import { botName, resultScore } from '../shared/words.ts';
-import { Board } from './Board.tsx';
+import { botName } from '../shared/words.ts';
 import { EndGameQuestion, type Question } from './EndGameQuestion.tsx';
 import { EvaluationBar } from './EvaluationBar.tsx';
 import { GameControls } from './GameControls.tsx';
 import { GamePanel } from './GamePanel.tsx';
-import { PlayerStrip } from './PlayerStrip.tsx';
 
 const START = new ChessRules().position();
-const RANKS = ['8', '7', '6', '5', '4', '3', '2', '1'];
-const FILES = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'];
 
 /** What is beside the board: the form for a new game, or the running game with its buttons or a question. */
 type Panel = 'new game' | 'buttons' | Question;
@@ -57,22 +55,11 @@ export function PlayScreen({ session, autosave, evaluation }: PlayScreenProps) {
   /** Where the focus goes after the next change, because the button that was used disappears with it. */
   const nextFocus = useRef<string | null>(null);
 
-  // While you choose, the board already shows how the new game will begin.
-  const preview: GameState = {
-    ...START,
-    ...setup,
-    id: `new ${setup.you}`,
-    startedAt: 0,
-    status: 'you',
-    moves: [],
-    takenBack: [],
-  };
   const choosing = panel === 'new game' || !game;
-  const shown = choosing ? preview : game;
-  const status = choosing ? null : shown.status;
+  // While you choose, the board already shows how the new game will begin.
+  const shown = choosing ? { ...START, ...setup, id: `new ${setup.you}`, moves: [] } : game;
+  const status = choosing ? null : game.status;
   const { you, level, moves, check, ending } = shown;
-  const score = ending && resultScore(ending.winner);
-  const bot = you === 'w' ? 'b' : 'w';
   // There is only something to lose once you have made a move yourself.
   const running = game !== null && !game.ending && yourLastMove(game) >= 0;
   const asking = panel === 'resign' || panel === 'restart' ? panel : null;
@@ -116,7 +103,7 @@ export function PlayScreen({ session, autosave, evaluation }: PlayScreenProps) {
     session.undo();
     // The button keeps the focus while it can be used again.
     const now = session.getState();
-    if (shown.ending || !now || !canUndo(now)) show('buttons', FOCUS.board);
+    if (ending || !now || !canUndo(now)) show('buttons', FOCUS.board);
   }
 
   function retry(): void {
@@ -132,9 +119,12 @@ export function PlayScreen({ session, autosave, evaluation }: PlayScreenProps) {
 
   return (
     <div className={choosing ? 'play choosing' : 'play'} ref={screen}>
-      <div className="boardside">
-        <PlayerStrip colour={bot} name={botName(level)} points={score?.[bot]}>
-          {status === 'bot' && (
+      <BoardSide
+        you={you}
+        level={level}
+        ending={ending}
+        botState={
+          status === 'bot' && (
             <span className="state wait">
               {check ? 'In check, thinking' : 'Thinking'}
               <span className="dots" aria-hidden="true">
@@ -143,38 +133,25 @@ export function PlayScreen({ session, autosave, evaluation }: PlayScreenProps) {
                 <i />
               </span>
             </span>
-          )}
-        </PlayerStrip>
-        <div className="slab">
-          <EvaluationBar evaluation={choosing ? START_EVALUATION : latestEvaluation} ending={ending} bottom={you} />
-          <div className="ranks" aria-hidden="true">
-            {(you === 'w' ? RANKS : RANKS.toReversed()).map((rank) => (
-              <span key={rank}>{rank}</span>
-            ))}
-          </div>
-          <Board
-            key={shown.id}
-            position={shown}
-            moves={moves}
-            bottom={you}
-            movable={status === 'you' ? you : null}
-            onMove={move}
-          />
-          <div className="files" aria-hidden="true">
-            {(you === 'w' ? FILES : FILES.toReversed()).map((file) => (
-              <span key={file}>{file}</span>
-            ))}
-          </div>
-        </div>
-        <PlayerStrip colour={you} name="You" points={score?.[you]}>
-          {status === 'you' && (
+          )
+        }
+        yourState={
+          status === 'you' && (
             <span className={check ? 'state alert' : 'state go'}>{check ? 'You’re in check' : 'Your move'}</span>
-          )}
-        </PlayerStrip>
-        <p className="vh" role="status">
-          {spoken(shown)}
-        </p>
-      </div>
+          )
+        }
+        bar={<EvaluationBar evaluation={choosing ? START_EVALUATION : latestEvaluation} ending={ending} bottom={you} />}
+        spoken={choosing ? '' : spoken(game)}
+      >
+        <Board
+          key={shown.id}
+          position={shown}
+          moves={moves}
+          bottom={you}
+          movable={status === 'you' ? you : null}
+          onMove={move}
+        />
+      </BoardSide>
       {choosing ? (
         <NewGame
           setup={setup}
@@ -183,7 +160,7 @@ export function PlayScreen({ session, autosave, evaluation }: PlayScreenProps) {
           onKeep={running ? () => show('buttons', FOCUS.board) : undefined}
         />
       ) : (
-        <GamePanel game={shown} isSaved={isSaved}>
+        <GamePanel game={game} isSaved={isSaved}>
           {question ? (
             <EndGameQuestion
               question={question}
@@ -192,7 +169,8 @@ export function PlayScreen({ session, autosave, evaluation }: PlayScreenProps) {
             />
           ) : (
             <GameControls
-              game={shown}
+              game={game}
+              isSaved={isSaved}
               onUndo={undo}
               onResign={() => setPanel('resign')}
               onRestart={running ? () => setPanel('restart') : restart}

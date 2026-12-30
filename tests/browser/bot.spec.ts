@@ -134,7 +134,7 @@ for (const [name, width, height] of [
       page.getByRole('group', { name: 'Chessboard' }),
       page.locator('.strip').first(),
       page.locator('.strip').last(),
-      page.locator('.sheet'),
+      page.locator('.side .sheet'),
       page.getByRole('button', { name: 'New game' }),
     ];
     for (const part of parts) await expect(part).toBeInViewport({ ratio: 1 });

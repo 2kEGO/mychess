@@ -1,7 +1,6 @@
 import { winChance } from '../../core/evaluation.ts';
-import type { Score } from '../../core/types.ts';
+import type { BotProfile, Score } from '../../core/types.ts';
 import type { ScoredMove } from '../stockfishClient.ts';
-import type { Profile } from './profiles.ts';
 
 /** What a move is worth to the bot: its chance to win. Checkmate counts extra, and the sooner it comes the more. */
 function worth(score: Score): number {
@@ -24,7 +23,7 @@ function sensible(lines: readonly ScoredMove[]): ScoredMove[] {
  */
 export function pickMove(
   scored: readonly ScoredMove[],
-  { spread, slip }: Pick<Profile, 'spread' | 'slip'>,
+  { spread, slip }: Pick<BotProfile, 'spread' | 'slip'>,
   random: () => number = Math.random,
 ): string {
   const lines = sensible(scored);

@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import type { Colour, Ending, Level } from '../../core/types.ts';
 import { botName, COLOUR, dateText, endingText, resultScore } from '../shared/words.ts';
 
@@ -8,10 +9,12 @@ interface GameResultProps {
   startedAt: number;
   /** The moves of both players. */
   halfMoves: number;
+  /** Anything else that has to be said. */
+  children?: ReactNode;
 }
 
 /** How a finished game ended, and the facts about it. */
-export function GameResult({ ending, you, level, startedAt, halfMoves }: GameResultProps) {
+export function GameResult({ ending, you, level, startedAt, halfMoves, children }: GameResultProps) {
   const { head, why } = endingText(ending, you, halfMoves);
   const facts = [
     ['You played', COLOUR[you]],
@@ -34,6 +37,7 @@ export function GameResult({ ending, you, level, startedAt, halfMoves }: GameRes
           </div>
         ))}
       </dl>
+      {children}
     </div>
   );
 }

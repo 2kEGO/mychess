@@ -141,7 +141,7 @@ for (const [name, width, height, least] of [
     expect(during.cut).toBe(0);
     expect(during.numbers.at(-1)).toBe(50);
     expect(during.numbers.length).toBeGreaterThanOrEqual(least);
-    await expect(page.locator('.sheet')).toBeInViewport({ ratio: 1 });
+    await expect(page.locator('.side .sheet')).toBeInViewport({ ratio: 1 });
     const before = await centre(page, 'e4');
 
     await goOn(page, 98);
@@ -150,7 +150,7 @@ for (const [name, width, height, least] of [
     await expect.poll(async () => (await seen(page)).numbers.at(-1)).toBe(50);
     const after = await seen(page);
     expect(after.cut).toBe(0);
-    await expect(page.locator('.sheet')).toBeInViewport({ ratio: 1 });
+    await expect(page.locator('.side .sheet')).toBeInViewport({ ratio: 1 });
     expect(await centre(page, 'e4')).toEqual(before);
   });
 

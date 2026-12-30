@@ -1,6 +1,6 @@
 import { ChessRules } from './chessRules.ts';
 import { Listeners } from './listeners.ts';
-import type { GameRecord, GameSetup, Move, MoveChoice, Position, Score } from './types.ts';
+import type { BotProfile, GameRecord, GameSetup, Level, Move, MoveChoice, Position, Score } from './types.ts';
 import { canUndo, yourLastMove } from './undoPolicy.ts';
 
 /** Who has to act now. "stuck" means that the bot could not answer and has to be asked again. */
@@ -12,12 +12,15 @@ export interface GameState extends GameRecord, Position {
 }
 
 /** The part of a game that is stored. */
-export function recordOf({ id, you, level, startedAt, moves, takenBack, ending }: GameRecord): GameRecord {
-  return { id, you, level, startedAt, moves, takenBack, ending };
+export function recordOf(game: GameRecord): GameRecord {
+  const { id, you, level, profile, startedAt, endedAt, moves, takenBack, ending } = game;
+  return { id, you, level, profile, startedAt, endedAt, moves, takenBack, ending };
 }
 
 /** Whoever plays the bot's side. */
 export interface Opponent {
+  /** How it plays at this level from now on. Every game keeps a copy. */
+  profile(level: Level): BotProfile;
   /** Chooses a move for the side to move. The signal says when the answer is no longer needed. */
   chooseMove(game: GameState, signal: AbortSignal): Promise<MoveChoice>;
 }
@@ -50,8 +53,17 @@ export class GameSession {
   start = ({ you, level }: GameSetup): void => {
     this.#question.abort();
     this.#rules = new ChessRules();
-    const id = crypto.randomUUID();
-    this.#continue({ id, you, level, startedAt: Date.now(), moves: [], takenBack: [], ending: null });
+    this.#continue({
+      id: crypto.randomUUID(),
+      you,
+      level,
+      profile: this.#opponent.profile(level),
+      startedAt: Date.now(),
+      endedAt: null,
+      moves: [],
+      takenBack: [],
+      ending: null,
+    });
   };
 
   /** Starts again from the first move, with the same colour and level. */
@@ -117,9 +129,10 @@ export class GameSession {
     const position = this.#rules.position();
     // The rules know every ending except a resignation.
     const ending = position.ending ?? record.ending;
+    const endedAt = ending && (record.endedAt ?? Date.now());
     const status = ending ? 'ended' : position.turn === record.you ? 'you' : 'bot';
     const legalMoves = ending ? [] : position.legalMoves;
-    const game: GameState = { ...recordOf(record), ...position, legalMoves, ending, status };
+    const game: GameState = { ...recordOf(record), ...position, legalMoves, ending, endedAt, status };
     this.#show(game);
     if (status === 'bot') void this.#askBot(game);
   }

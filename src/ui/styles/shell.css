@@ -30,13 +30,66 @@
   stroke-width: 1.5;
 }
 
+/* The chosen page looks like paper. */
+.menu {
+  display: grid;
+  gap: 6px;
+}
+.menu a {
+  display: grid;
+  gap: 4px;
+  justify-items: center;
+  padding: 10px 4px 9px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  color: var(--ink-2);
+}
+.menu a:hover {
+  background: var(--table-deep);
+}
+.menu a[aria-current] {
+  background: var(--sheet);
+  color: var(--ink);
+}
+.menu .icon {
+  width: 24px;
+  height: 24px;
+}
+
 .stage {
   min-width: 0;
   min-height: 0;
   overflow: auto;
 }
+/* The keyboard starts here in a new screen. There is nothing to press, so there is nothing to mark. */
+.stage:focus-visible,
+.stage > :focus-visible {
+  outline: none;
+}
 
-/* Light or dark. The chosen one looks like paper, the same as the current page in the menu. */
+/* Says for some seconds what has just happened. It lies over the screen, but never in the way of the mouse. */
+.message {
+  position: fixed;
+  z-index: 30;
+  bottom: 26px;
+  left: 50%;
+  width: max-content;
+  max-width: calc(100vw - 32px);
+  padding: 12px 18px;
+  border-radius: 8px;
+  background: var(--ink);
+  font-weight: 600;
+  color: var(--on-ink);
+  translate: -50%;
+  pointer-events: none;
+}
+.message:empty {
+  opacity: 0;
+}
+
+/* Light or dark. The chosen one looks like paper too. */
 .look {
   display: grid;
   gap: 4px;
@@ -120,6 +173,16 @@
   .brand svg {
     width: 20px;
     height: 30px;
+  }
+  .menu {
+    grid-auto-flow: column;
+  }
+  .menu a {
+    grid-auto-flow: column;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 14px;
   }
   .look {
     grid-auto-flow: column;

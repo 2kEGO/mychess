@@ -1,5 +1,6 @@
 // Words that appear in more than one place. Change them here.
 import type { Colour, Ending, Level, PieceCode } from '../../core/types.ts';
+import type { Restored } from '../../storage/backup.ts';
 
 export const COLOUR = { w: 'White', b: 'Black' } as const;
 
@@ -25,6 +26,33 @@ const SCORES = {
 /** The score of a finished game, White first, and the points of each side. */
 export function resultScore(winner: Colour | null) {
   return SCORES[winner ?? 'draw'];
+}
+
+const REASONS = {
+  checkmate: 'Checkmate',
+  resignation: 'You resigned',
+  stalemate: 'Stalemate',
+  insufficient: 'Too few pieces',
+  threefold: 'Repeated position',
+  fifty: '50-move rule',
+} as const;
+
+/** How a game ended for you, short enough for a list. */
+export function outcomeText({ winner, reason }: Ending, you: Colour): { head: string; why: string } {
+  return { head: winner === null ? 'Draw' : winner === you ? 'Won' : 'Lost', why: REASONS[reason] };
+}
+
+/** What happened to the games of a backup file. */
+export function restoredText({ restored, known, broken }: Restored): string {
+  if (restored + known + broken === 0) return 'Nothing to restore. There are no games in this file.';
+  if (restored + broken === 0) return 'Nothing to restore. Every game in this file is already here.';
+  return [
+    restored ? `Restored ${restored} ${restored === 1 ? 'game' : 'games'}.` : 'Nothing to restore.',
+    known && `${known} ${known === 1 ? 'was' : 'were'} already here.`,
+    broken && `${broken} could not be read.`,
+  ]
+    .filter(Boolean)
+    .join(' ');
 }
 
 /** For example "3 Dec 2026". */

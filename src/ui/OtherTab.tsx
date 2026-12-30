@@ -11,3 +11,13 @@ export function OpenElsewhere() {
     </section>
   );
 }
+
+/** Shown while another tab with an old version of the app keeps the stored games from being opened. */
+export function OldVersionOpen() {
+  return (
+    <section className="notice sheet elsewhere">
+      <h1>Close the other tab first</h1>
+      <p>Another tab still has an old version of the app. Once you close it, your games open here.</p>
+    </section>
+  );
+}

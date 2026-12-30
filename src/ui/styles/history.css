@@ -1,0 +1,162 @@
+/* The history: a table of games on paper. It scrolls by itself, so you find it again where you left it. */
+.history {
+  height: 100%;
+  padding: 26px max(24px, (100% - 1112px) / 2) 32px;
+  overflow: auto;
+}
+.history header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  min-height: 46px;
+  margin-bottom: 20px;
+}
+.history h1 {
+  margin-right: auto;
+  font-size: 30px;
+  font-weight: 760;
+  line-height: 1.1;
+}
+.history .sheet {
+  margin-right: 5px;
+}
+
+.history table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.history th {
+  padding: 11px 14px 9px;
+  border-bottom: 2px solid var(--ink);
+  font-size: 14px;
+  font-weight: 500;
+  text-align: left;
+  white-space: nowrap;
+  color: var(--print);
+}
+.history td {
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--rule);
+}
+.history td:not(:has(.outcome)) {
+  white-space: nowrap;
+}
+.history tr:last-child td {
+  border-bottom: 0;
+}
+.history .number {
+  text-align: right;
+}
+
+/* How the game ended for you: the points in a box, as beside the names on the board. */
+.outcome {
+  display: flex;
+  gap: 13px;
+  align-items: center;
+  line-height: 1.25;
+}
+.outcome b,
+.outcome div span {
+  display: block;
+}
+.outcome b {
+  font-size: 17px;
+}
+.outcome div span {
+  font-size: 15px;
+  color: var(--ink-2);
+}
+.points {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 5px;
+  box-shadow: inset 0 0 0 1.5px var(--line);
+  font-size: 18px;
+  font-weight: 750;
+}
+.points[data-points="1"] {
+  background: var(--ink);
+  box-shadow: none;
+  color: var(--on-ink);
+}
+.points[data-points="½"] {
+  background: linear-gradient(135deg, var(--table-deep) 50%, transparent 50%);
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+}
+.actions .btn {
+  min-height: 44px;
+  font-size: 15px;
+}
+
+.mini {
+  --square: 14px;
+  position: relative;
+  width: calc(var(--square) * 8);
+  height: calc(var(--square) * 8);
+  overflow: hidden;
+  border-radius: 3px;
+  background:
+    conic-gradient(var(--square-dark) 25%, var(--square-light) 0 50%, var(--square-dark) 0 75%, var(--square-light) 0) 0
+    0 / calc(var(--square) * 2) calc(var(--square) * 2);
+}
+.mini div {
+  position: absolute;
+  width: 12.5%;
+  height: 12.5%;
+}
+
+/* Said instead of the table. */
+.history .empty {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+  padding: 44px 40px 48px;
+}
+.empty h2 {
+  font-size: 22px;
+  line-height: 1.2;
+}
+.empty p {
+  max-width: 46ch;
+  color: var(--ink-2);
+}
+.empty .btn {
+  margin-top: 14px;
+}
+
+/* Tablet held sideways */
+@media (max-width: 1180px) {
+  .history {
+    padding-inline: 16px;
+  }
+  .history :is(th, td) {
+    padding-inline: 10px;
+  }
+  .actions {
+    flex-direction: column;
+    gap: 4px;
+  }
+}
+
+/* Tablet held upright */
+@media (max-width: 900px) {
+  .history {
+    padding-block: 12px 24px;
+  }
+  /* The result of a replayed game says it. */
+  .history .number {
+    display: none;
+  }
+  .mini {
+    --square: 11px;
+  }
+}

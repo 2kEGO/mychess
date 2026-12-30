@@ -19,7 +19,18 @@ function gameAfter(game: string, level: Level): GameState {
   const moves = choices(game).map((choice) => ({ ...(rules.play(choice) as Move), at: 0 }));
   const position = rules.position();
   const you = position.turn === 'w' ? 'b' : 'w';
-  return { ...position, id: 'test', you, level, startedAt: 0, status: 'bot', moves, takenBack: [] };
+  const times = { startedAt: 0, endedAt: null };
+  return {
+    ...position,
+    ...times,
+    id: 'test',
+    you,
+    level,
+    profile: PROFILES[level],
+    status: 'bot',
+    moves,
+    takenBack: [],
+  };
 }
 
 /** What a bot of this level plays after this game, tried out many times, written as on a scoresheet. */
@@ -73,6 +84,19 @@ describe.each(LEVELS)('the %s bot', (level) => {
     await expect(answer).rejects.toThrow(/abort/);
     expect(performance.now() - start).toBeLessThan(300);
   });
+});
+
+test('a bot plays with the settings that are stored in the game, not with those of today', async () => {
+  const noEngine = new StockfishOpponent(
+    new StockfishClient(() => {
+      throw new Error('the engine was asked');
+    }),
+  );
+  const game = gameAfter('e4', 'hard');
+  // Hard knows an answer to e4 without the engine. The Hard of this game knew no openings.
+  await expect(noEngine.chooseMove(game, never)).resolves.toBeDefined();
+  const older = { ...game, profile: { ...game.profile, openings: false } };
+  await expect(noEngine.chooseMove(older, never)).rejects.toThrow('the engine was asked');
 });
 
 describe('the first moves', () => {

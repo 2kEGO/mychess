@@ -141,6 +141,10 @@
   box-shadow: 0 14px 26px -16px var(--frame-shadow);
   color: var(--frame-text);
 }
+.slab.no-bar {
+  grid-template-columns: 22px calc(var(--square) * 8);
+  padding-left: 6px;
+}
 .ranks,
 .files {
   display: grid;
@@ -152,7 +156,7 @@
   grid-template-rows: repeat(8, 1fr);
 }
 .files {
-  grid-column: 3;
+  grid-column: -2;
   grid-template-columns: repeat(8, 1fr);
 }
 
@@ -462,6 +466,13 @@
 .mv.next {
   box-shadow: inset 0 0 0 2px var(--ink);
 }
+/* In a replay, a click on a move shows the position after it. */
+button.mv:focus-visible {
+  outline-offset: -3px;
+}
+button.mv:hover:not([aria-current]) {
+  background: color-mix(in srgb, var(--table), transparent 40%);
+}
 
 /* A button takes a whole row, unless it is a half or a third of one. */
 .controls {
@@ -480,6 +491,16 @@
   gap: 7px;
   padding: 0 6px;
   font-size: 15px;
+}
+/* The four buttons that go through a game. */
+.steps {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+.steps .icon {
+  width: 24px;
+  height: 24px;
 }
 .controls p {
   line-height: 1.3;
@@ -599,12 +620,19 @@
     height: 100%;
     padding: 4px 16px 16px;
   }
+  /* In a replay the moves are used all the time. They get more room than under a running game, and the board less. */
+  .play.replay {
+    --rest: 560px;
+  }
+  .replay .side {
+    min-width: min(620px, 100vw - 32px);
+  }
   .play.choosing {
     --rest: 720px;
     height: auto;
     min-height: 100%;
   }
-  .choosing .boardside {
+  :is(.choosing, .replay) .boardside {
     justify-self: center;
   }
   .choosing .side {
@@ -626,7 +654,7 @@
   .play:not(.choosing) .controls > * {
     grid-column: span 2;
   }
-  .play:not(.choosing) .controls > :is(.strong, .half, .third) {
+  .play:not(.choosing) .controls > :is(.strong, .half, .third, .main:has(~ .third)) {
     grid-column: span 1;
   }
   .play:not(.choosing) .controls > .whole {
@@ -676,5 +704,6 @@
     display: flex;
     gap: 8px;
     align-items: baseline;
+    white-space: nowrap;
   }
 }

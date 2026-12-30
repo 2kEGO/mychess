@@ -2,8 +2,9 @@ import { expect, type Locator, type Page } from '@playwright/test';
 import { Chess } from 'chess.js';
 import { choices } from '../../core/games.ts';
 
+/** A square of the board on the screen. There may be another board on a screen that is hidden now. */
 export function square(page: Page, name: string): Locator {
-  return page.locator(`[data-square="${name}"]`);
+  return page.locator(`[data-square="${name}"]`).filter({ visible: true });
 }
 
 interface Setup {

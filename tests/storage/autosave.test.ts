@@ -17,7 +17,7 @@ test('saves the game after every change, and nothing that follows from the moves
   expect(written).toEqual(['', 'e4', 'e4 e5', 'e4 e5 Nf3', 'e4 e5', 'e4 e5']);
   expect(saved.at(-1)?.ending?.reason).toBe('resignation');
   expect(Object.keys(saved.at(-1) ?? {}).sort()).toEqual(
-    ['ending', 'id', 'level', 'moves', 'startedAt', 'takenBack', 'you'].sort(),
+    ['endedAt', 'ending', 'id', 'level', 'moves', 'profile', 'startedAt', 'takenBack', 'you'].sort(),
   );
 });
 

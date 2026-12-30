@@ -13,6 +13,22 @@ export interface GameSetup {
   level: Level;
 }
 
+/** How the bot plays at a level. The numbers of today are in engine/opponent/profiles.ts. */
+export interface BotProfile {
+  /** How many half-moves Stockfish looks ahead. */
+  depth: number;
+  /** Out of how many good moves the bot chooses: see movePicker.ts. */
+  candidates: number;
+  /** How far below the best move an ordinary move may be. Higher is weaker. */
+  spread: number;
+  /** How often the bot makes a real mistake on purpose: 0.1 is one move in ten. */
+  slip: number;
+  /** Whether it knows the openings in openings.ts. */
+  openings: boolean;
+  /** The bot never replies sooner, in milliseconds, so you can see what it moved. */
+  replyAfter: number;
+}
+
 export type Promotion = 'q' | 'r' | 'b' | 'n';
 
 /** A colour and a piece, for example wK for the white king. */
@@ -68,11 +84,21 @@ export interface TakenBack {
 export interface GameRecord extends GameSetup {
   /** Different for every game, so a stored game can be found again. */
   id: string;
+  /** How the bot plays in this game. The levels may change later, and then this still says how strong it was. */
+  profile: BotProfile;
   /** In milliseconds, the way Date.now() counts them. */
   startedAt: number;
+  /** Null while the game goes on. */
+  endedAt: number | null;
   moves: readonly TimedMove[];
   takenBack: readonly TakenBack[];
   ending: Ending | null;
+}
+
+/** A game that is over. */
+export interface FinishedGame extends GameRecord {
+  endedAt: number;
+  ending: Ending;
 }
 
 export interface Position {

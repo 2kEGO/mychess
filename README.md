@@ -8,7 +8,7 @@ Double-click **Start Chess Academy.cmd**. It opens <http://localhost:4820> in yo
 
 Your game is saved after every move. When you refresh the page, close it or close the browser, the game goes on where it was the next time you open the app. Two things to know:
 
-- Every browser keeps its own game, so always use the same one.
+- Every browser keeps its own games, so always use the same one. A backup takes your finished games to another browser (see The history).
 - Only one tab has the game: the one you opened last. The others show a button that brings it back.
 
 ## Progress
@@ -25,7 +25,7 @@ Your game is saved after every move. When you refresh the page, close it or clos
 | 7   | Evaluation bar (P08)                           | Done             |
 | 8   | Game information (P05)                         | Done             |
 | 9   | Result (P06)                                   | Done             |
-| 10  | History, PGN, backup (P07)                     |                  |
+| 10  | History, PGN, backup (P07)                     | Ready to try out |
 | 11  | Offline                                        |                  |
 | 12  | Polish                                         |                  |
 
@@ -37,7 +37,7 @@ The approved design is `design/play-mode-mockup.html`.
 | ------------------ | ------------------------------------------------------ |
 | `src/core`         | The game itself: rules, turns, undo. No screen code    |
 | `src/engine`       | Stockfish: the opponent and the evaluation bar         |
-| `src/storage`      | Saving games on this PC                                |
+| `src/storage`      | Saving games on this PC, backup and restore            |
 | `src/ui`           | Screens. All colours are in `src/ui/styles/tokens.css` |
 | `public/engine`    | Stockfish itself, exactly as it was published          |
 | `tests`            | Automated checks                                       |
@@ -86,6 +86,17 @@ The paper beside the board is a scoresheet: White's moves on the left, Black's o
 When a game ends, the paper shows the result above the moves: won, lost or draw, the score, the reason, your colour, the opponent, the number of moves and the day on which the game began. The points stand beside the names, and the king of the side that lost lies down. The board stays in view, so you can look at the final position.
 
 A game ends by checkmate or when you resign. It is a draw by itself in four cases: stalemate, too few pieces left to checkmate, the same position three times, and 50 moves without a capture or a pawn move.
+
+## The history
+
+Every game that ends goes into the history by itself. A game that you leave before the end, through New game or Restart, does not. When you take back a move after the end and play on, the history keeps the old result until the game ends again.
+
+- **Replay** goes through a game move by move: with the buttons, with the arrow keys, Home and End, or with a click on a move.
+- **Export PGN** saves one game as a text file that other chess programs and websites can read.
+- **Back up games** saves the whole history in one file, together with the moves you took back and the evaluations. The game you are playing is not in it.
+- **Restore backup** adds the games of such a file that are missing here. When a game is in both places, the one that ended later stays. Nothing is ever deleted.
+
+The browser keeps the games on this PC until you clear its data for this address. A backup is a file of your own, so it also helps when you change the browser or the PC.
 
 ## Taking back moves
 

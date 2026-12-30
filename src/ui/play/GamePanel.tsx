@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import type { GameState, Status } from '../../core/gameSession.ts';
-import { GameResult } from './GameResult.tsx';
-import { MoveList } from './MoveList.tsx';
+import { GameResult } from '../game/GameResult.tsx';
+import { MoveList } from '../game/MoveList.tsx';
 
 interface GamePanelProps {
   game: GameState;
@@ -21,12 +21,14 @@ export function GamePanel({ game, isSaved, children }: GamePanelProps) {
         {/* Always there, because screen readers only notice a change inside something they know already. */}
         <div aria-live="polite">
           {ending ? (
-            <GameResult ending={ending} you={you} level={level} startedAt={startedAt} halfMoves={moves.length} />
+            <GameResult ending={ending} you={you} level={level} startedAt={startedAt} halfMoves={moves.length}>
+              {!isSaved && <p>This browser can’t save your game, so it isn’t in the history.</p>}
+            </GameResult>
           ) : (
             message && <div className="notice">{message}</div>
           )}
         </div>
-        <MoveList {...game} />
+        <MoveList moves={moves} you={you} level={level} shown={moves.length} goesOn={!ending} />
       </section>
       {children}
     </div>

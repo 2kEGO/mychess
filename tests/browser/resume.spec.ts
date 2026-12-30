@@ -83,9 +83,10 @@ test.describe('the game goes on where it was', () => {
     await openGame(page, 'e4 e5');
     await page.addInitScript(() => {
       new MutationObserver(() => {
-        const other = document.querySelector('.stage h1:not(.play h1), .setup');
+        const others = [...document.querySelectorAll('.stage h1:not(.play h1), .setup')];
+        const other = others.find((screen) => screen.checkVisibility());
         if (other) document.documentElement.dataset.flashed = other.textContent ?? '';
-      }).observe(document, { childList: true, subtree: true });
+      }).observe(document, { attributes: true, childList: true, subtree: true });
     });
     for (let i = 0; i < 5; i++) {
       await page.reload();
@@ -204,7 +205,7 @@ test.describe('when something is wrong with the stored games', () => {
     page.getByText('This browser can’t save your game. Refreshing or closing the page ends it.');
 
   test('you can still play, and the app says that the game is not saved', async ({ page, quiet }) => {
-    quiet.allow(/could not be (opened|saved)/);
+    quiet.allow(/could not be (opened|saved|read)/);
     // This is what a browser does that is set to block the data of all websites.
     await page.addInitScript(() => {
       const refused = () => new DOMException('The request was denied.', 'SecurityError');

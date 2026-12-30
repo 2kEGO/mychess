@@ -47,6 +47,10 @@ test.describe('light and dark look', () => {
   test('can be changed with the keyboard alone', async ({ page }) => {
     await page.goto('/');
     await expect(page.getByRole('radio', { name: 'Light' })).toBeVisible();
+    for (const link of ['Play', 'History']) {
+      await page.keyboard.press('Tab');
+      await expect(page.getByRole('link', { name: link })).toBeFocused();
+    }
     await page.keyboard.press('Tab');
     await expect(page.getByRole('radio', { name: 'Light' })).toBeFocused();
     await page.keyboard.press('ArrowDown');

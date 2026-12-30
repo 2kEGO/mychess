@@ -1,22 +1,7 @@
-import type { Level } from '../../core/types.ts';
-
-export interface Profile {
-  /** How many half-moves Stockfish looks ahead. */
-  depth: number;
-  /** Out of how many good moves the bot chooses: see movePicker.ts. */
-  candidates: number;
-  /** How far below the best move an ordinary move may be. Higher is weaker. */
-  spread: number;
-  /** How often the bot makes a real mistake on purpose: 0.1 is one move in ten. */
-  slip: number;
-  /** Whether it knows the openings in openings.ts. */
-  openings: boolean;
-  /** The bot never replies sooner, in milliseconds, so you can see what it moved. */
-  replyAfter: number;
-}
+import type { BotProfile, Level } from '../../core/types.ts';
 
 /** How each level plays. These are the numbers to change when a level is too strong or too weak. */
-export const PROFILES: Record<Level, Profile> = {
+export const PROFILES: Record<Level, BotProfile> = {
   easy: { depth: 3, candidates: 14, spread: 5, slip: 0.03, openings: false, replyAfter: 500 },
   medium: { depth: 5, candidates: 14, spread: 3, slip: 0, openings: true, replyAfter: 500 },
   hard: { depth: 8, candidates: 5, spread: 1, slip: 0, openings: true, replyAfter: 500 },

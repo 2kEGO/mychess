@@ -298,7 +298,9 @@ test('a stored game says when it started and when every move was played', async 
   expect(recordOf(game)).toEqual({
     ...asWhite,
     id: game.id,
+    profile: { depth: 2, candidates: 5, spread: 2, slip: 0, openings: false, replyAfter: 0 },
     startedAt: 1000,
+    endedAt: null,
     moves: [
       { from: 'e2', to: 'e4', san: 'e4', fen: fenAfter('e4'), at: 4000 },
       { from: 'e7', to: 'e5', san: 'e5', fen: fenAfter('e4 e5'), at: 5500 },
@@ -306,6 +308,44 @@ test('a stored game says when it started and when every move was played', async 
     takenBack: [],
     ending: null,
   });
+});
+
+test('a stored game says when it ended, but not while it is open again', async () => {
+  vi.useFakeTimers({ now: 1000, toFake: ['Date'] });
+  const { session, go } = setUp();
+  const endedAt = () => session.getState()?.endedAt;
+  session.start(asWhite);
+  await go('f3 e5');
+  expect(endedAt()).toBeNull();
+  vi.setSystemTime(4000);
+  await go('g4 Qh4#');
+  expect(endedAt()).toBe(4000);
+
+  vi.setSystemTime(9000);
+  const { session: later } = setUp();
+  later.resume(recordOf(session.getState() as GameState));
+  expect(later.getState()?.endedAt).toBe(4000);
+
+  session.undo();
+  expect(endedAt()).toBeNull();
+  session.resign();
+  expect(endedAt()).toBe(9000);
+  vi.useRealTimers();
+});
+
+test('a game keeps the settings that the bot had when it began, also when the levels change later', async () => {
+  const { session, bot, go } = setUp();
+  session.start({ you: 'w', level: 'hard' });
+  await go('e4 e5');
+  expect(bot.asked.at(-1)?.game.profile.depth).toBe(3);
+
+  const { session: later, bot: newBot, go: goOn } = setUp();
+  newBot.depth = { easy: 7, medium: 8, hard: 9 };
+  later.resume(recordOf(session.getState() as GameState));
+  await goOn('Nf3');
+  expect(newBot.asked.at(-1)?.game.profile.depth).toBe(3);
+  later.restart();
+  expect(later.getState()?.profile.depth).toBe(9);
 });
 
 test('once it is stopped, a late answer of the bot changes nothing', async () => {
